@@ -1266,3 +1266,71 @@ footer {
         font-size: 1rem;
     }
 }
+
+/* ===== BOTÃO CLIQUE PARA LIGAR (MOBILE) ===== */
+.call-float {
+    position: fixed;
+    bottom: 80px; /* Acima do scroll-top */
+    right: 20px;
+    width: 60px;
+    height: 60px;
+    background-color: var(--accent-color); /* Cor azul mais neutra */
+    color: white;
+    border-radius: 50%;
+    text-align: center;
+    font-size: 24px;
+    line-height: 60px;
+    z-index: 999;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    transition: all 0.3s ease;
+    display: none; /* Esconder por padrão */
+}
+
+.call-float:hover {
+    background-color: #3b6b8a;
+    transform: scale(1.05);
+}
+
+/* Mostrar apenas em telas mobile */
+@media (max-width: 768px) {
+    .call-float {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        bottom: 15px; /* Ajuste para ficar ao lado do WhatsApp */
+        right: 85px; /* Posição ao lado do WhatsApp */
+    }
+    
+    /* Ajustar a posição do WhatsApp para não colidir */
+    .whatsapp-float {
+        bottom: 15px;
+        right: 15px;
+    }
+    
+    /* Ajustar o scroll-top para não colidir */
+    .scroll-top {
+        bottom: 85px;
+        right: 15px;
+    }
+}
+
+@media (max-width: 480px) {
+    .call-float {
+        width: 50px;
+        height: 50px;
+        font-size: 20px;
+        line-height: 50px;
+        bottom: 10px;
+        right: 70px;
+    }
+    .whatsapp-float {
+        width: 50px;
+        height: 50px;
+        bottom: 10px;
+        right: 10px;
+    }
+    .scroll-top {
+        bottom: 70px;
+        right: 10px;
+    }
+}
