@@ -1,1 +1,8 @@
-
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "br.com.drjames.www.twa",
+    "sha256_cert_fingerprints": ["8E:60:A1:CB:72:31:FC:82:01:22:E6:F2:4B:1C:CC:8C:8E:C7:1E:62:AA:02:55:F7:D2:14:57:65:DA:F2:B5:DD"]
+  }
+}]
