@@ -8,16 +8,9 @@
 <meta name="theme-color" content="#043659">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<!--
-  CONFIGURAÇÃO NECESSÁRIA ANTES DE USAR:
-  1. Crie um projeto em https://console.cloud.google.com
-  2. Ative a "Google Drive API"
-  3. Crie uma credencial OAuth 2.0 do tipo "Web application"
-  4. Em "Authorized JavaScript origins", cadastre o domínio onde este
-     arquivo vai ficar hospedado (ex: https://www.drjames.com.br)
-  5. Cole o Client ID abaixo, em GOOGLE_CLIENT_ID
--->
 <script src="https://accounts.google.com/gsi/client" async defer onload="gisLoaded()"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
 :root{
   --teal:#00bcd5; --teal-dark:#043659; --teal-light:#e0f7fa;
@@ -32,10 +25,8 @@
 }
 *{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
-header{position:sticky;top:0;background:var(--teal-dark);color:#fff;z-index:5;
-  display:flex;align-items:center;gap:10px;padding:14px 16px}
+header{position:sticky;top:0;background:var(--teal-dark);color:#fff;z-index:5;display:flex;align-items:center;gap:10px;padding:14px 16px}
 header .logo{width:36px;height:36px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;overflow:hidden}
-header .logo img{width:100%;height:100%;object-fit:cover}
 header .logo img{width:100%;height:100%;object-fit:cover}
 header h1{font-size:16px;margin:0;line-height:1.2}
 header small{display:block;font-weight:400;opacity:.85;font-size:11px}
@@ -62,6 +53,35 @@ textarea{resize:vertical;min-height:50px}
 .tag{display:inline-block;background:var(--teal-light);color:var(--teal-dark);font-size:11px;padding:2px 8px;border-radius:999px;margin:2px 4px 0 0}
 .empty{color:var(--muted);font-size:13px;text-align:center;padding:14px}
 .del{color:#dc2626;background:none;border:none;font-size:12px;cursor:pointer;float:right}
+.chk{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px}
+.chk input{width:auto}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* Documentos */
+.doc{background:#fff;color:#000;max-width:720px;margin:16px auto;padding:32px;font-family:'Times New Roman',serif;font-size:14px;line-height:1.6;border:1px solid #ccc}
+.doc h1{font-size:18px;text-align:center;margin:0 0 16px;letter-spacing:2px;font-weight:700}
+.doc table{width:100%;border-collapse:collapse;margin-bottom:16px}
+.doc td{border:1px solid #000;padding:6px 8px;font-size:13px;vertical-align:top}
+.doc .med{margin:10px 0;padding:8px 0;border-bottom:1px dashed #999}
+.doc .med b{font-size:15px}
+.doc .med .pos{font-size:13px;margin-top:2px}
+.doc .sec{font-weight:700;margin:16px 0 8px}
+.doc .footer{margin-top:32px;text-align:center}
+.doc .assinatura{margin-top:40px;border-top:1px solid #000;width:300px;margin-left:auto;margin-right:auto;padding-top:6px;font-size:13px}
+.doc .hash{margin-top:24px;font-size:9px;color:#666;word-break:break-all;border-top:1px solid #ccc;padding-top:6px}
+.doc .nota{font-size:11px;color:#666;margin-top:12px;text-align:center;font-style:italic}
+.doc .total-row td{font-weight:700;background:#f0f0f0}
+.logo-doc{display:flex;align-items:center;gap:10px;margin-bottom:10px;border-bottom:2px solid #043659;padding-bottom:8px}
+.logo-doc img{width:48px;height:48px;border-radius:50%;object-fit:cover}
+.logo-doc .info{font-family:Arial,sans-serif;font-size:11px;line-height:1.4;color:#333}
+.logo-doc .info b{font-size:13px;color:#043659}
+
+@media print{
+  body *{visibility:hidden}
+  .print-target,.print-target *{visibility:visible}
+  .print-target{position:absolute;left:0;top:0;width:100%;border:none;margin:0;padding:0}
+  @page{margin:15mm}
+}
 </style>
 </head>
 <body>
@@ -74,11 +94,14 @@ textarea{resize:vertical;min-height:50px}
 <main id="main"></main>
 
 <script>
-// ===== CONFIGURAÇÃO (preencha antes de publicar) =====
+// ===== CONFIGURAÇÃO =====
 const GOOGLE_CLIENT_ID = '614798847745-hojcdvha478pr20fu0f3cea3vu065t9d.apps.googleusercontent.com';
 const SCOPE = 'https://www.googleapis.com/auth/drive.file';
 const FILE_NAME = 'crm-vet-dados.json';
-// =======================================================
+const NOME_VET = 'James Barbosa Andrade';
+const CRMV = 'CRMV/MS 6923';
+const CIDADE = 'Campo Grande, MS';
+// ========================
 
 let tokenClient = null;
 let accessToken = null;
@@ -89,6 +112,7 @@ let saving = false;
 let clientes = [];
 let pets = [];
 let atendimentos = [];
+let medicamentos = [];
 let tab = 'dashboard';
 
 function gisLoaded(){
@@ -106,7 +130,7 @@ function signIn(){
 function signOut(){
   if(accessToken){ google.accounts.oauth2.revoke(accessToken, ()=>{}); }
   accessToken=null; signedIn=false; fileId=null;
-  clientes=[]; pets=[]; atendimentos=[];
+  clientes=[]; pets=[]; atendimentos=[]; medicamentos=[];
   renderAuth(); renderMain();
 }
 async function onTokenResponse(resp){
@@ -124,11 +148,12 @@ function renderAuth(){
     : `<button onclick="signIn()">Entrar com Google</button>`;
 }
 
-// ---- Google Drive (arquivo único JSON, escopo drive.file) ----
+// ===== Google Drive =====
 async function driveFindFile(){
   const q = encodeURIComponent(`name='${FILE_NAME}' and trashed=false`);
   const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&spaces=drive&fields=files(id,name)`,
     {headers:{Authorization:'Bearer '+accessToken}});
+  if(!res.ok) throw new Error('Drive '+res.status+' ao buscar arquivo');
   const data = await res.json();
   return (data.files && data.files[0]) ? data.files[0].id : null;
 }
@@ -141,19 +166,22 @@ async function driveCreateFile(content){
     headers:{Authorization:'Bearer '+accessToken, 'Content-Type':'multipart/related; boundary='+boundary},
     body
   });
+  if(!res.ok) throw new Error('Drive '+res.status+' ao criar arquivo');
   const data = await res.json();
   return data.id;
 }
 async function driveUpdateFile(id, content){
-  await fetch(`https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=media`, {
+  const res = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=media`, {
     method:'PATCH',
     headers:{Authorization:'Bearer '+accessToken, 'Content-Type':'application/json'},
     body: content
   });
+  if(!res.ok) throw new Error('Drive '+res.status+' ao atualizar arquivo');
 }
 async function driveGetContent(id){
   const res = await fetch(`https://www.googleapis.com/drive/v3/files/${id}?alt=media`,
     {headers:{Authorization:'Bearer '+accessToken}});
+  if(!res.ok) throw new Error('Drive '+res.status+' ao ler arquivo');
   return res.json();
 }
 async function loadFromDrive(){
@@ -161,10 +189,13 @@ async function loadFromDrive(){
     fileId = await driveFindFile();
     if(fileId){
       const data = await driveGetContent(fileId);
-      clientes = data.clientes||[]; pets = data.pets||[]; atendimentos = data.atendimentos||[];
+      clientes = data.clientes||[];
+      pets = data.pets||[];
+      atendimentos = data.atendimentos||[];
+      medicamentos = data.medicamentos||[];
     } else {
-      clientes=[]; pets=[]; atendimentos=[];
-      fileId = await driveCreateFile(JSON.stringify({clientes,pets,atendimentos}));
+      clientes=[]; pets=[]; atendimentos=[]; medicamentos=[];
+      fileId = await driveCreateFile(JSON.stringify({clientes,pets,atendimentos,medicamentos}));
     }
   }catch(e){ alert('Erro ao carregar do Google Drive: '+e.message); }
   renderMain();
@@ -173,23 +204,35 @@ async function persist(){
   if(!signedIn || saving) return;
   saving = true;
   try{
-    const content = JSON.stringify({clientes,pets,atendimentos});
+    const content = JSON.stringify({clientes,pets,atendimentos,medicamentos});
     if(!fileId){ fileId = await driveCreateFile(content); }
     else { await driveUpdateFile(fileId, content); }
   }catch(e){ alert('Erro ao salvar no Google Drive: '+e.message); }
   saving = false;
 }
 
+// ===== Util =====
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
 function fmtMoeda(v){ return 'R$ '+(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2, maximumFractionDigits:2}); }
+function fmtData(d){ if(!d) return ''; const p=d.split('-'); return p.length===3 ? `${p[2]}/${p[1]}/${p[0]}` : d; }
+function hojeISO(){ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
 function petNome(id){ const p=pets.find(x=>x.id===id); return p? p.nome : '—'; }
 function clienteNome(id){ const c=clientes.find(x=>x.id===id); return c? c.nome : '—'; }
 function petsDoCliente(cid){ return pets.filter(p=>p.clienteId===cid); }
+function atendimentosDoPet(pid){ return atendimentos.filter(a=>a.petId===pid); }
+function tutorDoPet(pet){ return pet ? clientes.find(c=>c.id===pet.clienteId) : null; }
+
+async function hashSHA256(texto){
+  const buf = new TextEncoder().encode(texto);
+  const hash = await crypto.subtle.digest('SHA-256', buf);
+  return Array.from(new Uint8Array(hash)).map(b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
+}
 
 const NAV = [
   {id:'dashboard', label:'Dashboard'},
   {id:'clientes', label:'Clientes'},
   {id:'pets', label:'Pets'},
+  {id:'medicamentos', label:'Medicamentos'},
   {id:'atendimentos', label:'Atendimentos'},
 ];
 function renderNav(){
@@ -210,13 +253,15 @@ function renderMain(){
   if(tab==='dashboard') el.innerHTML = viewDashboard();
   else if(tab==='clientes') el.innerHTML = viewClientes();
   else if(tab==='pets') el.innerHTML = viewPets();
+  else if(tab==='medicamentos') el.innerHTML = viewMedicamentos();
   else if(tab==='atendimentos') el.innerHTML = viewAtendimentos();
 }
 
+// ===== Dashboard =====
 function viewDashboard(){
-  const mesAtual = new Date().toISOString().slice(0,7);
+  const mesAtual = hojeISO().slice(0,7);
   const doMes = atendimentos.filter(a=>a.data && a.data.slice(0,7)===mesAtual);
-  const total = v => v.reduce((s,a)=> s+(a.valorConsulta||0)+(a.valorMedicamentos||0), 0);
+  const total = arr => arr.reduce((s,a)=> s+(a.valorConsulta||0)+(a.valorMedicamentos||0), 0);
   const faturTotal = total(atendimentos);
   const faturMes = total(doMes);
   const porPagamento = {};
@@ -240,14 +285,15 @@ function viewDashboard(){
     <h2>Atendimentos recentes</h2>
     ${recentes.length? recentes.map(a=>`
       <div class="item">
-        <b>${petNome(a.petId)}</b> — ${a.data||''}
-        <div class="meta">${clienteNome(pets.find(p=>p.id===a.petId)?.clienteId)}</div>
+        <b>${petNome(a.petId)}</b> — ${fmtData(a.data)}
+        <div class="meta">${clienteNome((pets.find(p=>p.id===a.petId)||{}).clienteId)}</div>
         ${a.diagnostico? `<div class="tag">Dx: ${a.diagnostico}</div>`:''}
         ${(a.valorConsulta||a.valorMedicamentos)? `<div class="tag">${fmtMoeda((a.valorConsulta||0)+(a.valorMedicamentos||0))}</div>`:''}
       </div>`).join('') : '<div class="empty">Nenhum atendimento registrado ainda.</div>'}
   </div>`;
 }
 
+// ===== Clientes =====
 function viewClientes(){
   return `
   <div class="card">
@@ -255,6 +301,7 @@ function viewClientes(){
     <label>Nome</label><input id="c_nome">
     <label>Telefone</label><input id="c_tel">
     <label>E-mail</label><input id="c_email">
+    <label>CPF</label><input id="c_cpf">
     <label>Endereço</label><input id="c_end">
     <button class="btn" onclick="addCliente()">Salvar cliente</button>
   </div>
@@ -264,23 +311,29 @@ function viewClientes(){
       <div class="item">
         <button class="del" onclick="delCliente('${c.id}')">excluir</button>
         <b>${c.nome}</b>
-        <div class="meta">${c.telefone||''} ${c.email? '· '+c.email:''}</div>
+        <div class="meta">${c.telefone||''} ${c.email? '· '+c.email:''} ${c.cpf? '· CPF '+c.cpf:''}</div>
         <div class="meta">${petsDoCliente(c.id).map(p=>p.nome).join(', ')||'sem pets cadastrados'}</div>
       </div>`).join('') : '<div class="empty">Nenhum cliente cadastrado.</div>'}
   </div>`;
 }
 async function addCliente(){
   const nome=document.getElementById('c_nome').value.trim();
-  if(!nome) return;
-  clientes.push({id:uid(), nome, telefone:document.getElementById('c_tel').value.trim(),
-    email:document.getElementById('c_email').value.trim(), endereco:document.getElementById('c_end').value.trim()});
+  if(!nome){ alert('Informe o nome.'); return; }
+  clientes.push({id:uid(), nome,
+    telefone:document.getElementById('c_tel').value.trim(),
+    email:document.getElementById('c_email').value.trim(),
+    cpf:document.getElementById('c_cpf').value.trim(),
+    endereco:document.getElementById('c_end').value.trim()});
   renderMain(); await persist();
 }
 async function delCliente(id){
+  const temPets = pets.some(p=>p.clienteId===id);
+  if(temPets && !confirm('Este cliente possui pets vinculados. Excluir mesmo assim? Os pets ficarão órfãos.')) return;
   clientes = clientes.filter(c=>c.id!==id);
   renderMain(); await persist();
 }
 
+// ===== Pets =====
 function viewPets(){
   const opts = clientes.map(c=>`<option value="${c.id}">${c.nome}</option>`).join('');
   return `
@@ -288,9 +341,19 @@ function viewPets(){
     <h2>Novo pet</h2>
     <label>Tutor</label><select id="p_cliente">${opts || '<option value="">Cadastre um cliente primeiro</option>'}</select>
     <label>Nome do pet</label><input id="p_nome">
-    <label>Espécie</label><input id="p_esp" placeholder="Canina, felina...">
-    <label>Raça</label><input id="p_raca">
-    <label>Idade</label><input id="p_idade" placeholder="ex: 3 anos">
+    <div class="row2">
+      <div><label>Espécie</label><input id="p_esp" placeholder="Canina, felina..."></div>
+      <div><label>Raça</label><input id="p_raca"></div>
+    </div>
+    <div class="row2">
+      <div><label>Idade</label><input id="p_idade" placeholder="ex: 10 anos"></div>
+      <div><label>Sexo</label><select id="p_sexo"><option>Macho</option><option>Fêmea</option></select></div>
+    </div>
+    <div class="row2">
+      <div><label>Peso</label><input id="p_peso" placeholder="ex: 50 kg"></div>
+      <div><label>Pelagem</label><input id="p_pelagem"></div>
+    </div>
+    <label>Chip</label><input id="p_chip">
     <button class="btn" onclick="addPet()">Salvar pet</button>
   </div>
   <div class="card">
@@ -299,37 +362,91 @@ function viewPets(){
       <div class="item">
         <button class="del" onclick="delPet('${p.id}')">excluir</button>
         <b>${p.nome}</b> <span class="meta">${p.especie||''} ${p.raca? '· '+p.raca:''}</span>
-        <div class="meta">Tutor: ${clienteNome(p.clienteId)} ${p.idade? '· '+p.idade:''}</div>
+        <div class="meta">Tutor: ${clienteNome(p.clienteId)} ${p.idade? '· '+p.idade:''} ${p.sexo? '· '+p.sexo:''} ${p.peso? '· '+p.peso:''}</div>
       </div>`).join('') : '<div class="empty">Nenhum pet cadastrado.</div>'}
   </div>`;
 }
 async function addPet(){
   const nome=document.getElementById('p_nome').value.trim();
   const clienteId=document.getElementById('p_cliente').value;
-  if(!nome||!clienteId) return;
-  pets.push({id:uid(), nome, clienteId, especie:document.getElementById('p_esp').value.trim(),
-    raca:document.getElementById('p_raca').value.trim(), idade:document.getElementById('p_idade').value.trim()});
+  if(!nome||!clienteId){ alert('Informe nome e tutor.'); return; }
+  pets.push({id:uid(), nome, clienteId,
+    especie:document.getElementById('p_esp').value.trim(),
+    raca:document.getElementById('p_raca').value.trim(),
+    idade:document.getElementById('p_idade').value.trim(),
+    sexo:document.getElementById('p_sexo').value,
+    peso:document.getElementById('p_peso').value.trim(),
+    pelagem:document.getElementById('p_pelagem').value.trim(),
+    chip:document.getElementById('p_chip').value.trim()});
   renderMain(); await persist();
 }
 async function delPet(id){
+  const temAt = atendimentos.some(a=>a.petId===id);
+  if(temAt && !confirm('Este pet possui atendimentos. Excluir mesmo assim? O histórico ficará órfão.')) return;
   pets = pets.filter(p=>p.id!==id);
   renderMain(); await persist();
 }
 
+// ===== Medicamentos =====
+function viewMedicamentos(){
+  return `
+  <div class="card">
+    <h2>Novo medicamento</h2>
+    <label>Nome</label><input id="m_nome" placeholder="ex: Hepvet">
+    <label>Apresentação</label><input id="m_apres" placeholder="ex: 1 caixa">
+    <label>Posologia (vai na receita)</label><textarea id="m_pos" placeholder="ex: Dê 01 comprimido a cada 12h até o final da caixa"></textarea>
+    <label>Valor padrão da aplicação (R$)</label><input id="m_valor" type="number" step="0.01" inputmode="decimal">
+    <button class="btn" onclick="addMedicamento()">Salvar medicamento</button>
+  </div>
+  <div class="card">
+    <h2>Catálogo (${medicamentos.length})</h2>
+    ${medicamentos.length? medicamentos.map(m=>`
+      <div class="item">
+        <button class="del" onclick="delMedicamento('${m.id}')">excluir</button>
+        <b>${m.nome}</b> <span class="meta">${m.apresentacao||''}</span>
+        <div class="meta">${m.posologia||''}</div>
+        ${m.valorPadrao? `<div class="tag">${fmtMoeda(m.valorPadrao)}</div>`:''}
+      </div>`).join('') : '<div class="empty">Nenhum medicamento cadastrado.</div>'}
+  </div>`;
+}
+async function addMedicamento(){
+  const nome=document.getElementById('m_nome').value.trim();
+  if(!nome){ alert('Informe o nome.'); return; }
+  medicamentos.push({id:uid(), nome,
+    apresentacao:document.getElementById('m_apres').value.trim(),
+    posologia:document.getElementById('m_pos').value.trim(),
+    valorPadrao:parseFloat(document.getElementById('m_valor').value)||0});
+  renderMain(); await persist();
+}
+async function delMedicamento(id){
+  medicamentos = medicamentos.filter(m=>m.id!==id);
+  renderMain(); await persist();
+}
+
+// ===== Atendimentos =====
 function viewAtendimentos(){
   const opts = pets.map(p=>`<option value="${p.id}">${p.nome} (${clienteNome(p.clienteId)})</option>`).join('');
+  const medsChk = medicamentos.map(m=>`
+    <label class="chk"><input type="checkbox" class="a_med_chk" value="${m.id}" data-valor="${m.valorPadrao||0}" onchange="recalcMedTotal()"> ${m.nome} ${m.apresentacao? '— '+m.apresentacao : ''} ${m.valorPadrao? '('+fmtMoeda(m.valorPadrao)+')' : ''}</label>
+  `).join('');
   const ordenados = [...atendimentos].sort((a,b)=> (b.data||'').localeCompare(a.data||''));
   return `
   <div class="card">
     <h2>Novo atendimento</h2>
     <label>Pet</label><select id="a_pet">${opts || '<option value="">Cadastre um pet primeiro</option>'}</select>
-    <label>Data</label><input id="a_data" type="date" value="${new Date().toISOString().slice(0,10)}">
+    <label>Data</label><input id="a_data" type="date" value="${hojeISO()}">
     <label>Sintomas</label><textarea id="a_sintomas"></textarea>
     <label>Diagnóstico</label><input id="a_diag">
     <label>Exames realizados</label><textarea id="a_exames" placeholder="ex: hemograma, raio-x"></textarea>
-    <label>Medicamentos receitados/utilizados</label><textarea id="a_med" placeholder="ex: Amoxicilina 250mg, 1x ao dia, 7 dias"></textarea>
-    <label>Valor da consulta (R$)</label><input id="a_valor_consulta" type="number" step="0.01" inputmode="decimal">
-    <label>Valor dos medicamentos aplicados (R$)</label><input id="a_valor_med" type="number" step="0.01" inputmode="decimal">
+
+    <label>Medicamentos utilizados (do catálogo)</label>
+    ${medicamentos.length? medsChk : '<div class="meta" style="font-size:12px;">Cadastre medicamentos no catálogo para selecionar aqui.</div>'}
+    <label>Observações de medicação (opcional, texto livre)</label><textarea id="a_med_obs" placeholder="ex: aplicar na clínica antes de liberar"></textarea>
+
+    <div class="row2">
+      <div><label>Valor da consulta (R$)</label><input id="a_valor_consulta" type="number" step="0.01" inputmode="decimal" value="0"></div>
+      <div><label>Valor dos medicamentos (R$)</label><input id="a_valor_med" type="number" step="0.01" inputmode="decimal" value="0" readonly style="background:#f0f0f0;"></div>
+    </div>
     <label>Forma de pagamento</label><select id="a_pagamento">
       <option value="Dinheiro">Dinheiro</option>
       <option value="Pix">Pix</option>
@@ -345,26 +462,41 @@ function viewAtendimentos(){
     ${ordenados.length? ordenados.map(a=>`
       <div class="item">
         <button class="del" onclick="delAtendimento('${a.id}')">excluir</button>
-        <b>${petNome(a.petId)}</b> <span class="meta">${a.data||''}</span>
-        <div class="meta">${clienteNome(pets.find(p=>p.id===a.petId)?.clienteId)}</div>
+        <b>${petNome(a.petId)}</b> <span class="meta">${fmtData(a.data)}</span>
+        <div class="meta">${clienteNome((pets.find(p=>p.id===a.petId)||{}).clienteId)}</div>
         ${a.sintomas? `<div><strong>Sintomas:</strong> ${a.sintomas}</div>`:''}
         ${a.diagnostico? `<div class="tag">Dx: ${a.diagnostico}</div>`:''}
         ${a.exames? `<div class="tag">Exames: ${a.exames}</div>`:''}
-        ${a.medicamentos? `<div class="tag">Medicação: ${a.medicamentos}</div>`:''}
+        ${(a.medicamentosIds||[]).length? `<div class="tag">${a.medicamentosIds.length} medicamento(s)</div>`:''}
         ${(a.valorConsulta||a.valorMedicamentos)? `<div class="tag">Total: ${fmtMoeda((a.valorConsulta||0)+(a.valorMedicamentos||0))}</div>`:''}
         ${a.formaPagamento? `<div class="tag">${a.formaPagamento}</div>`:''}
-        ${a.observacoes? `<div class="meta">Obs: ${a.observacoes}</div>`:''}
+        <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn" style="padding:4px 10px;font-size:12px;margin:0;" onclick="verReceituario('${a.id}')">Receituário</button>
+          <button class="btn" style="padding:4px 10px;font-size:12px;margin:0;background:#64748b;" onclick="verComprovante('${a.id}')">Comprovante</button>
+        </div>
       </div>`).join('') : '<div class="empty">Nenhum atendimento registrado.</div>'}
   </div>`;
 }
+
+function recalcMedTotal(){
+  let total = 0;
+  document.querySelectorAll('.a_med_chk:checked').forEach(chk=>{
+    total += parseFloat(chk.dataset.valor)||0;
+  });
+  const el = document.getElementById('a_valor_med');
+  if(el) el.value = total.toFixed(2);
+}
+
 async function addAtendimento(){
   const petId=document.getElementById('a_pet').value;
-  if(!petId) return;
+  if(!petId){ alert('Selecione um pet.'); return; }
+  const ids = Array.from(document.querySelectorAll('.a_med_chk:checked')).map(c=>c.value);
   atendimentos.push({id:uid(), petId, data:document.getElementById('a_data').value,
     sintomas:document.getElementById('a_sintomas').value.trim(),
     diagnostico:document.getElementById('a_diag').value.trim(),
     exames:document.getElementById('a_exames').value.trim(),
-    medicamentos:document.getElementById('a_med').value.trim(),
+    medicamentosIds: ids,
+    medicamentosObs:document.getElementById('a_med_obs').value.trim(),
     valorConsulta:parseFloat(document.getElementById('a_valor_consulta').value)||0,
     valorMedicamentos:parseFloat(document.getElementById('a_valor_med').value)||0,
     formaPagamento:document.getElementById('a_pagamento').value,
@@ -376,6 +508,137 @@ async function delAtendimento(id){
   renderMain(); await persist();
 }
 
+// ===== Documentos =====
+async function gerarReceituarioHTML(atendimentoId){
+  const a = atendimentos.find(x => x.id === atendimentoId);
+  if(!a) return '<div class="empty">Atendimento não encontrado.</div>';
+  const pet = pets.find(p => p.id === a.petId);
+  const tutor = tutorDoPet(pet);
+  if(!pet) return '<div class="empty">Pet não encontrado.</div>';
+
+  let medsHTML = '';
+  (a.medicamentosIds||[]).forEach(id => {
+    const m = medicamentos.find(x => x.id === id);
+    if(m){
+      medsHTML += `<div class="med"><b>${m.nome}${m.apresentacao? ' — '+m.apresentacao : ''}</b><div class="pos">${m.posologia||''}</div></div>`;
+    }
+  });
+  if(!medsHTML){
+    medsHTML = '<div class="empty">Nenhum medicamento registrado.</div>';
+  }
+
+  const corpo = `<h1>RECEITUÁRIO VETERINÁRIO</h1>
+    <table>
+      <tr><td>Animal: ${pet.nome}</td><td>Peso: ${pet.peso||'—'}</td></tr>
+      <tr><td>Espécie: ${pet.especie||'—'}</td><td>Sexo: ${pet.sexo||'—'}</td></tr>
+      <tr><td>Raça: ${pet.raca||'—'}</td><td>Idade: ${pet.idade||'—'}</td></tr>
+      <tr><td>Pelagem: ${pet.pelagem||'—'}</td><td>Chip: ${pet.chip||'—'}</td></tr>
+      <tr><td>Responsável: ${tutor? tutor.nome : '—'}</td><td>CPF: ${tutor? (tutor.cpf||'—') : '—'}</td></tr>
+    </table>
+    <div class="sec">USO ORAL</div>
+    ${medsHTML}
+    ${a.medicamentosObs? `<div class="pos" style="margin-top:8px;">Obs: ${a.medicamentosObs}</div>`:''}
+    <div class="footer">
+      <div>${CIDADE}, ${fmtData(a.data)}</div>
+      <div class="assinatura">${NOME_VET}<br>Médico Veterinário — ${CRMV}</div>
+    </div>
+    <div class="hash" id="hashReceituario">Calculando código de verificação…</div>`;
+
+  const hash = await hashSHA256(corpo.replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim() + a.id);
+  a.hashReceituario = hash;
+  a.hashData = new Date().toISOString();
+  await persist();
+
+  return `<div class="doc" id="doc-print">
+    <div class="logo-doc">
+      <img src="icon-192.png" alt="">
+      <div class="info"><b>${NOME_VET}</b><br>Médico Veterinário — ${CRMV}<br>${CIDADE}</div>
+    </div>
+    ${corpo.replace('Calculando código de verificação…', 'Código de verificação (SHA-256): '+hash)}
+  </div>`;
+}
+
+function gerarComprovanteHTML(atendimentoId){
+  const a = atendimentos.find(x => x.id === atendimentoId);
+  if(!a) return '<div class="empty">Atendimento não encontrado.</div>';
+  const pet = pets.find(p => p.id === a.petId);
+  const tutor = tutorDoPet(pet);
+  const total = (a.valorConsulta||0)+(a.valorMedicamentos||0);
+
+  const meds = (a.medicamentosIds||[]).map(id=>medicamentos.find(m=>m.id===id)).filter(Boolean);
+  let medsLinhas = '';
+  meds.forEach(m=>{
+    medsLinhas += `<tr><td>${m.nome}${m.apresentacao? ' — '+m.apresentacao : ''}</td><td style="text-align:right">${fmtMoeda(m.valorPadrao||0)}</td></tr>`;
+  });
+
+  return `<div class="doc" id="doc-print">
+    <div class="logo-doc">
+      <img src="icon-192.png" alt="">
+      <div class="info"><b>${NOME_VET}</b><br>Médico Veterinário — ${CRMV}<br>${CIDADE}</div>
+    </div>
+    <h1>COMPROVANTE DE ATENDIMENTO</h1>
+    <table>
+      <tr><td>Cliente: ${tutor? tutor.nome : '—'}</td><td>Data: ${fmtData(a.data)}</td></tr>
+      <tr><td>Paciente: ${pet? pet.nome : '—'}</td><td>Espécie: ${pet? (pet.especie||'—') : '—'}</td></tr>
+      <tr><td>CPF: ${tutor? (tutor.cpf||'—') : '—'}</td><td>Telefone: ${tutor? (tutor.telefone||'—') : '—'}</td></tr>
+    </table>
+    <table>
+      <tr><td>Consulta</td><td style="text-align:right">${fmtMoeda(a.valorConsulta||0)}</td></tr>
+      ${medsLinhas}
+      ${(!meds.length && a.valorMedicamentos)? `<tr><td>Medicamentos aplicados</td><td style="text-align:right">${fmtMoeda(a.valorMedicamentos||0)}</td></tr>`:''}
+      <tr class="total-row"><td><b>Total</b></td><td style="text-align:right"><b>${fmtMoeda(total)}</b></td></tr>
+      <tr><td>Forma de pagamento</td><td style="text-align:right">${a.formaPagamento||'—'}</td></tr>
+    </table>
+    <p class="nota">Documento de controle interno. Não substitui nota fiscal.</p>
+    <div class="footer">
+      <div>${CIDADE}, ${fmtData(a.data)}</div>
+      <div class="assinatura">${NOME_VET}<br>Médico Veterinário — ${CRMV}</div>
+    </div>
+  </div>`;
+}
+
+async function verReceituario(id){
+  const html = await gerarReceituarioHTML(id);
+  document.getElementById('main').innerHTML = `
+    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+      <button class="btn" onclick="setTab('atendimentos')">← Voltar</button>
+      <button class="btn" onclick="imprimirDoc()">Imprimir</button>
+      <button class="btn" style="background:#059669;" onclick="baixarPDF('receituario-${id}')">Baixar PDF</button>
+    </div>
+    ${html}`;
+}
+function verComprovante(id){
+  const html = gerarComprovanteHTML(id);
+  document.getElementById('main').innerHTML = `
+    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+      <button class="btn" onclick="setTab('atendimentos')">← Voltar</button>
+      <button class="btn" onclick="imprimirDoc()">Imprimir</button>
+      <button class="btn" style="background:#059669;" onclick="baixarPDF('comprovante-${id}')">Baixar PDF</button>
+    </div>
+    ${html}`;
+}
+
+function imprimirDoc(){
+  const el = document.getElementById('doc-print');
+  if(!el) return;
+  el.classList.add('print-target');
+  window.print();
+  setTimeout(()=>el.classList.remove('print-target'), 500);
+}
+
+async function baixarPDF(nomeArquivo){
+  const el = document.getElementById('doc-print');
+  if(!el) return;
+  const canvas = await html2canvas(el, { scale: 2, useCORS: true, backgroundColor:'#ffffff' });
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF('p', 'mm', 'a4');
+  const w = pdf.internal.pageSize.getWidth();
+  const h = (canvas.height * w) / canvas.width;
+  pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, w, h);
+  pdf.save(nomeArquivo + '.pdf');
+}
+
+// ===== Boot =====
 renderNav(); renderMain();
 if('serviceWorker' in navigator){
   navigator.serviceWorker.register('service-worker.js').catch(()=>{});

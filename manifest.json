@@ -2,7 +2,7 @@
   "name": "Dr. James Andrade — CRM Veterinário",
   "short_name": "CRM Vet",
   "description": "Cadastro de clientes, pets e atendimentos veterinários",
-  "id": "/crm.html",
+  "id": "./crm.html",
   "start_url": "./crm.html",
   "scope": "./",
   "display": "standalone",
