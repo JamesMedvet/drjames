@@ -23,12 +23,14 @@
 :root{
   --teal:#00bcd5; --teal-dark:#043659; --teal-light:#e0f7fa;
   --bg:#f8fafc; --card:#ffffff; --text:#1e293b; --muted:#64748b; --border:#e2e8f0;
+  --tag-bg:#e0f7fa; --tag-text:#043659;
   color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#0f1720; --card:#1a2530; --text:#e2e8f0; --muted:#94a3b8; --border:#2d3b4a;
     --teal-light:#07323d;
+    --tag-bg:#0e3f4b; --tag-text:#8be3f0;
   }
 }
 *{box-sizing:border-box}
@@ -60,7 +62,7 @@ textarea{resize:vertical;min-height:50px}
 .item:last-child{border-bottom:none}
 .item b{font-size:14px}
 .item .meta{font-size:12px;color:var(--muted)}
-.tag{display:inline-block;background:var(--teal-light);color:var(--teal-dark);font-size:11px;padding:2px 8px;border-radius:999px;margin:2px 4px 0 0}
+.tag{display:inline-block;background:var(--tag-bg);color:var(--tag-text);font-size:11px;padding:2px 8px;border-radius:999px;margin:2px 4px 0 0}
 .empty{color:var(--muted);font-size:13px;text-align:center;padding:14px}
 .del{color:#dc2626;background:none;border:none;font-size:12px;cursor:pointer;float:right}
 </style>
@@ -189,6 +191,38 @@ function clienteNome(id){ const c=clientes.find(x=>x.id===id); return c? c.nome 
 function petsDoCliente(cid){ return pets.filter(p=>p.clienteId===cid); }
 function medNome(id){ const m=medicamentos.find(x=>x.id===id); return m? m.nome : '—'; }
 
+let dashFiltro = 'recentes';
+let dashDataFiltro = '';
+let dashClienteFiltro = '';
+let dashPetFiltro = '';
+let dashAtendimentoFiltro = '';
+function setDashFiltro(v){ dashFiltro=v; renderMain(); }
+function setDashData(v){ dashDataFiltro=v; renderMain(); }
+function setDashCliente(v){ dashClienteFiltro=v; dashPetFiltro=''; renderMain(); }
+function setDashPet(v){ dashPetFiltro=v; renderMain(); }
+function setDashAtendimento(v){ dashAtendimentoFiltro=v; renderMain(); }
+
+function atendimentoItemHtml(a){
+  return `
+      <div class="item">
+        <button class="del" onclick="delAtendimento('${a.id}')">excluir</button>
+        <b>${petNome(a.petId)}</b> <span class="meta">${a.data||''}</span>
+        <div class="meta">${clienteNome(pets.find(p=>p.id===a.petId)?.clienteId)}</div>
+        ${a.sintomas? `<div><strong>Sintomas:</strong> ${a.sintomas}</div>`:''}
+        ${a.diagnostico? `<div class="tag">Dx: ${a.diagnostico}</div>`:''}
+        ${a.exames? `<div class="tag">Exames: ${a.exames}</div>`:''}
+        ${(a.medicamentosIds&&a.medicamentosIds.length)? `<div class="tag">Medicação: ${a.medicamentosIds.map(id=>medNome(id)).join(', ')}</div>`:''}
+        ${(a.valorConsulta||a.valorMedicamentos)? `<div class="tag">Total: ${fmtMoeda((a.valorConsulta||0)+(a.valorMedicamentos||0))}</div>`:''}
+        ${a.formaPagamento? `<div class="tag">${a.formaPagamento}</div>`:''}
+        ${a.observacoes? `<div class="meta">Obs: ${a.observacoes}</div>`:''}
+        <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">
+          ${(a.medicamentosIds&&a.medicamentosIds.length)? `<button class="btn" style="padding:6px 10px;font-size:12px;margin:0" onclick="gerarReceita('${a.id}')">Gerar receita</button>`:''}
+          ${(a.medicamentosIds&&a.medicamentosIds.length)? `<button class="btn" style="padding:6px 10px;font-size:12px;margin:0;background:transparent;color:var(--teal);border:1px solid var(--teal)" onclick="gerarReceitaDocx('${a.id}')">Baixar receita (.docx)</button>`:''}
+          ${(a.valorConsulta||a.valorMedicamentos)? `<button class="btn" style="padding:6px 10px;font-size:12px;margin:0;background:transparent;color:var(--teal-dark);border:1px solid var(--teal-dark)" onclick="gerarRecibo('${a.id}')">Gerar recibo</button>`:''}
+        </div>
+      </div>`;
+}
+
 const NAV = [
   {id:'dashboard', label:'Dashboard'},
   {id:'clientes', label:'Clientes'},
@@ -224,7 +258,23 @@ function viewDashboard(){
   const faturMes = total(doMes);
   const porPagamento = {};
   doMes.forEach(a=>{ if(a.formaPagamento){ const v=(a.valorConsulta||0)+(a.valorMedicamentos||0); porPagamento[a.formaPagamento]=(porPagamento[a.formaPagamento]||0)+v; } });
-  const recentes = [...atendimentos].sort((a,b)=> (b.data||'').localeCompare(a.data||'')).slice(0,6);
+
+  let lista = [];
+  let tituloLista = 'Atendimentos recentes';
+  if(dashFiltro==='recentes'){
+    lista = [...atendimentos].sort((a,b)=> (b.data||'').localeCompare(a.data||'')).slice(0,6);
+  } else if(dashFiltro==='data'){
+    tituloLista = dashDataFiltro? `Atendimentos em ${new Date(dashDataFiltro+'T00:00:00').toLocaleDateString('pt-BR')}` : 'Atendimentos por data';
+    lista = dashDataFiltro? atendimentos.filter(a=>a.data===dashDataFiltro).sort((a,b)=>(b.data||'').localeCompare(a.data||'')) : [];
+  } else if(dashFiltro==='individual'){
+    tituloLista = 'Atendimento selecionado';
+    lista = dashAtendimentoFiltro? atendimentos.filter(a=>a.id===dashAtendimentoFiltro) : [];
+  } else if(dashFiltro==='proprietario'){
+    tituloLista = 'Atendimentos do proprietário/pet';
+    const petsAlvo = dashPetFiltro? [dashPetFiltro] : (dashClienteFiltro? petsDoCliente(dashClienteFiltro).map(p=>p.id) : []);
+    lista = petsAlvo.length? atendimentos.filter(a=>petsAlvo.includes(a.petId)).sort((a,b)=>(b.data||'').localeCompare(a.data||'')) : [];
+  }
+
   return `
   <div class="grid">
     <div class="stat"><b>${clientes.length}</b><span>Clientes</span></div>
@@ -240,14 +290,26 @@ function viewDashboard(){
       <div class="item"><b>${k}</b><span class="meta" style="float:right">${fmtMoeda(v)}</span></div>`).join('') : '<div class="empty">Sem valores lançados este mês.</div>'}
   </div>
   <div class="card">
-    <h2>Atendimentos recentes</h2>
-    ${recentes.length? recentes.map(a=>`
-      <div class="item">
-        <b>${petNome(a.petId)}</b> — ${a.data||''}
-        <div class="meta">${clienteNome(pets.find(p=>p.id===a.petId)?.clienteId)}</div>
-        ${a.diagnostico? `<div class="tag">Dx: ${a.diagnostico}</div>`:''}
-        ${(a.valorConsulta||a.valorMedicamentos)? `<div class="tag">${fmtMoeda((a.valorConsulta||0)+(a.valorMedicamentos||0))}</div>`:''}
-      </div>`).join('') : '<div class="empty">Nenhum atendimento registrado ainda.</div>'}
+    <h2>Filtrar atendimentos</h2>
+    <label>Visualizar por</label>
+    <select onchange="setDashFiltro(this.value)">
+      <option value="recentes" ${dashFiltro==='recentes'?'selected':''}>Recentes</option>
+      <option value="data" ${dashFiltro==='data'?'selected':''}>Data específica</option>
+      <option value="individual" ${dashFiltro==='individual'?'selected':''}>Atendimento individual</option>
+      <option value="proprietario" ${dashFiltro==='proprietario'?'selected':''}>Proprietário e pet</option>
+    </select>
+    ${dashFiltro==='data'? `<label>Data</label><input type="date" value="${dashDataFiltro}" onchange="setDashData(this.value)">`:''}
+    ${dashFiltro==='individual'? `<label>Atendimento</label><select onchange="setDashAtendimento(this.value)"><option value="">Selecione...</option>${[...atendimentos].sort((a,b)=>(b.data||'').localeCompare(a.data||'')).map(a=>`<option value="${a.id}" ${dashAtendimentoFiltro===a.id?'selected':''}>${petNome(a.petId)} — ${a.data||''}</option>`).join('')}</select>`:''}
+    ${dashFiltro==='proprietario'? `
+      <label>Proprietário</label>
+      <select onchange="setDashCliente(this.value)"><option value="">Selecione...</option>${clientes.map(c=>`<option value="${c.id}" ${dashClienteFiltro===c.id?'selected':''}>${c.nome}</option>`).join('')}</select>
+      <label>Pet</label>
+      <select onchange="setDashPet(this.value)"><option value="">Todos os pets do proprietário</option>${(dashClienteFiltro? petsDoCliente(dashClienteFiltro):[]).map(p=>`<option value="${p.id}" ${dashPetFiltro===p.id?'selected':''}>${p.nome}</option>`).join('')}</select>
+    `:''}
+  </div>
+  <div class="card">
+    <h2>${tituloLista}</h2>
+    ${lista.length? lista.map(a=>atendimentoItemHtml(a)).join('') : '<div class="empty">Nenhum atendimento para mostrar com esse filtro.</div>'}
   </div>`;
 }
 
@@ -298,6 +360,7 @@ function viewPets(){
     <label>Idade</label><input id="p_idade" placeholder="ex: 3 anos">
     <label>Sexo</label><select id="p_sexo"><option value="Macho">Macho</option><option value="Fêmea">Fêmea</option></select>
     <label>Peso (kg)</label><input id="p_peso" type="number" step="0.1" inputmode="decimal">
+    <label>Cor</label><input id="p_cor" placeholder="ex: Preto e branco">
     <label>Pelagem</label><input id="p_pelagem">
     <label>Chip</label><input id="p_chip" placeholder="opcional">
     <button class="btn" onclick="addPet()">Salvar pet</button>
@@ -307,7 +370,7 @@ function viewPets(){
     ${pets.length? pets.map(p=>`
       <div class="item">
         <button class="del" onclick="delPet('${p.id}')">excluir</button>
-        <b>${p.nome}</b> <span class="meta">${p.especie||''} ${p.raca? '· '+p.raca:''}</span>
+        <b>${p.nome}</b> <span class="meta">${p.especie||''} ${p.raca? '· '+p.raca:''}${p.cor? '· '+p.cor:''}</span>
         <div class="meta">Tutor: ${clienteNome(p.clienteId)} ${p.idade? '· '+p.idade:''}</div>
       </div>`).join('') : '<div class="empty">Nenhum pet cadastrado.</div>'}
   </div>`;
@@ -319,6 +382,7 @@ async function addPet(){
   pets.push({id:uid(), nome, clienteId, especie:document.getElementById('p_esp').value.trim(),
     raca:document.getElementById('p_raca').value.trim(), idade:document.getElementById('p_idade').value.trim(),
     sexo:document.getElementById('p_sexo').value, peso:document.getElementById('p_peso').value.trim(),
+    cor:document.getElementById('p_cor').value.trim(),
     pelagem:document.getElementById('p_pelagem').value.trim(), chip:document.getElementById('p_chip').value.trim()});
   renderMain(); await persist();
 }
@@ -356,24 +420,7 @@ function viewAtendimentos(){
   </div>
   <div class="card">
     <h2>Histórico (${atendimentos.length})</h2>
-    ${ordenados.length? ordenados.map(a=>`
-      <div class="item">
-        <button class="del" onclick="delAtendimento('${a.id}')">excluir</button>
-        <b>${petNome(a.petId)}</b> <span class="meta">${a.data||''}</span>
-        <div class="meta">${clienteNome(pets.find(p=>p.id===a.petId)?.clienteId)}</div>
-        ${a.sintomas? `<div><strong>Sintomas:</strong> ${a.sintomas}</div>`:''}
-        ${a.diagnostico? `<div class="tag">Dx: ${a.diagnostico}</div>`:''}
-        ${a.exames? `<div class="tag">Exames: ${a.exames}</div>`:''}
-        ${(a.medicamentosIds&&a.medicamentosIds.length)? `<div class="tag">Medicação: ${a.medicamentosIds.map(id=>medNome(id)).join(', ')}</div>`:''}
-        ${(a.valorConsulta||a.valorMedicamentos)? `<div class="tag">Total: ${fmtMoeda((a.valorConsulta||0)+(a.valorMedicamentos||0))}</div>`:''}
-        ${a.formaPagamento? `<div class="tag">${a.formaPagamento}</div>`:''}
-        ${a.observacoes? `<div class="meta">Obs: ${a.observacoes}</div>`:''}
-        <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">
-          ${(a.medicamentosIds&&a.medicamentosIds.length)? `<button class="btn" style="padding:6px 10px;font-size:12px;margin:0" onclick="gerarReceita('${a.id}')">Gerar receita</button>`:''}
-          ${(a.medicamentosIds&&a.medicamentosIds.length)? `<button class="btn" style="padding:6px 10px;font-size:12px;margin:0;background:transparent;color:var(--teal);border:1px solid var(--teal)" onclick="gerarReceitaDocx('${a.id}')">Baixar receita (.docx)</button>`:''}
-          ${(a.valorConsulta||a.valorMedicamentos)? `<button class="btn" style="padding:6px 10px;font-size:12px;margin:0;background:transparent;color:var(--teal-dark);border:1px solid var(--teal-dark)" onclick="gerarRecibo('${a.id}')">Gerar recibo</button>`:''}
-        </div>
-      </div>`).join('') : '<div class="empty">Nenhum atendimento registrado.</div>'}
+    ${ordenados.length? ordenados.map(a=>atendimentoItemHtml(a)).join('') : '<div class="empty">Nenhum atendimento registrado.</div>'}
   </div>`;
 }
 function toggleMedForm(){
