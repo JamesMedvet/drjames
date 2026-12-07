@@ -93,6 +93,7 @@ let clientes = [];
 let pets = [];
 let atendimentos = [];
 let medicamentos = [];
+let lembretes = [];
 let tab = 'dashboard';
 
 function gisLoaded(){
@@ -110,7 +111,7 @@ function signIn(){
 function signOut(){
   if(accessToken){ google.accounts.oauth2.revoke(accessToken, ()=>{}); }
   accessToken=null; signedIn=false; fileId=null;
-  clientes=[]; pets=[]; atendimentos=[]; medicamentos=[];
+  clientes=[]; pets=[]; atendimentos=[]; medicamentos=[]; lembretes=[];
   renderAuth(); renderMain();
 }
 async function onTokenResponse(resp){
@@ -165,10 +166,10 @@ async function loadFromDrive(){
     fileId = await driveFindFile();
     if(fileId){
       const data = await driveGetContent(fileId);
-      clientes = data.clientes||[]; pets = data.pets||[]; atendimentos = data.atendimentos||[]; medicamentos = data.medicamentos||[];
+      clientes = data.clientes||[]; pets = data.pets||[]; atendimentos = data.atendimentos||[]; medicamentos = data.medicamentos||[]; lembretes = data.lembretes||[];
     } else {
-      clientes=[]; pets=[]; atendimentos=[]; medicamentos=[];
-      fileId = await driveCreateFile(JSON.stringify({clientes,pets,atendimentos,medicamentos}));
+      clientes=[]; pets=[]; atendimentos=[]; medicamentos=[]; lembretes=[];
+      fileId = await driveCreateFile(JSON.stringify({clientes,pets,atendimentos,medicamentos,lembretes}));
     }
   }catch(e){ alert('Erro ao carregar do Google Drive: '+e.message); }
   renderMain();
@@ -177,7 +178,7 @@ async function persist(){
   if(!signedIn || saving) return;
   saving = true;
   try{
-    const content = JSON.stringify({clientes,pets,atendimentos,medicamentos});
+    const content = JSON.stringify({clientes,pets,atendimentos,medicamentos,lembretes});
     if(!fileId){ fileId = await driveCreateFile(content); }
     else { await driveUpdateFile(fileId, content); }
   }catch(e){ alert('Erro ao salvar no Google Drive: '+e.message); }
@@ -228,6 +229,7 @@ const NAV = [
   {id:'clientes', label:'Clientes'},
   {id:'pets', label:'Pets'},
   {id:'atendimentos', label:'Atendimentos'},
+  {id:'lembretes', label:'Lembretes'},
 ];
 function renderNav(){
   document.getElementById('nav').innerHTML = NAV.map(n=>
@@ -248,6 +250,7 @@ function renderMain(){
   else if(tab==='clientes') el.innerHTML = viewClientes();
   else if(tab==='pets') el.innerHTML = viewPets();
   else if(tab==='atendimentos') el.innerHTML = viewAtendimentos();
+  else if(tab==='lembretes') el.innerHTML = viewLembretes();
 }
 
 function viewDashboard(){
@@ -275,6 +278,8 @@ function viewDashboard(){
     lista = petsAlvo.length? atendimentos.filter(a=>petsAlvo.includes(a.petId)).sort((a,b)=>(b.data||'').localeCompare(a.data||'')) : [];
   }
 
+  const hoje = new Date().toISOString().slice(0,10);
+  const lembretesPendentes = [...lembretes].filter(l=>!l.concluido).sort((a,b)=>(a.data||'').localeCompare(b.data||'')).slice(0,5);
   return `
   <div class="grid">
     <div class="stat"><b>${clientes.length}</b><span>Clientes</span></div>
@@ -283,6 +288,17 @@ function viewDashboard(){
     <div class="stat"><b>${doMes.length}</b><span>Este mês</span></div>
     <div class="stat"><b style="font-size:16px">${fmtMoeda(faturTotal)}</b><span>Faturado total</span></div>
     <div class="stat"><b style="font-size:16px">${fmtMoeda(faturMes)}</b><span>Faturado no mês</span></div>
+  </div>
+  <div class="card">
+    <h2>Próximos lembretes</h2>
+    ${lembretesPendentes.length? lembretesPendentes.map(l=>{
+      const atrasado = l.data && l.data < hoje;
+      return `<div class="item">
+        <b>${l.tipo}${l.descricao? ' — '+l.descricao:''}</b>
+        <div class="meta">${petNome(l.petId)} · ${l.data? new Date(l.data+'T00:00:00').toLocaleDateString('pt-BR'):''}</div>
+        ${atrasado? '<div class="tag" style="background:#fee2e2;color:#b91c1c">Atrasado</div>' : '<div class="tag">Pendente</div>'}
+      </div>`;
+    }).join('') : '<div class="empty">Nenhum lembrete pendente.</div>'}
   </div>
   <div class="card">
     <h2>Faturamento do mês por forma de pagamento</h2>
@@ -447,7 +463,11 @@ async function addMedicamento(){
   const box = document.getElementById('medFormBox');
   box.innerHTML=''; box.dataset.open='0';
   const sel = document.getElementById('a_meds');
-  if(sel){ sel.innerHTML = medicamentos.map(m=>`<option value="${m.id}">${m.nome}${m.apresentacao? ' — '+m.apresentacao:''}</option>`).join(''); }
+  if(sel){
+    const jaSelecionados = Array.from(sel.selectedOptions).map(o=>o.value);
+    sel.innerHTML = medicamentos.map(m=>`<option value="${m.id}">${m.nome}${m.apresentacao? ' — '+m.apresentacao:''}</option>`).join('');
+    Array.from(sel.options).forEach(o=>{ if(jaSelecionados.includes(o.value) || o.value===novo.id) o.selected = true; });
+  }
 }
 async function addAtendimento(){
   const petId=document.getElementById('a_pet').value;
@@ -530,6 +550,58 @@ ${meds.map(m=>`<div class="med"><b>${m.nome}</b>${m.apresentacao? ' — '+m.apre
 </div>
 </body></html>`);
   win.document.close();
+}
+
+function viewLembretes(){
+  const opts = pets.map(p=>`<option value="${p.id}">${p.nome} (${clienteNome(p.clienteId)})</option>`).join('');
+  const hoje = new Date().toISOString().slice(0,10);
+  const ordenados = [...lembretes].sort((a,b)=> (a.data||'').localeCompare(b.data||''));
+  return `
+  <div class="card">
+    <h2>Novo lembrete</h2>
+    <label>Pet</label><select id="l_pet">${opts || '<option value="">Cadastre um pet primeiro</option>'}</select>
+    <label>Tipo</label><select id="l_tipo">
+      <option value="Vacina">Vacina</option>
+      <option value="Retorno">Retorno</option>
+      <option value="Vermífugo">Vermífugo</option>
+      <option value="Outro">Outro</option>
+    </select>
+    <label>Descrição</label><input id="l_desc" placeholder="ex: V10 — 2ª dose">
+    <label>Data prevista</label><input id="l_data" type="date" value="${hoje}">
+    <button class="btn" onclick="addLembrete()">Salvar lembrete</button>
+  </div>
+  <div class="card">
+    <h2>Lembretes (${lembretes.length})</h2>
+    ${ordenados.length? ordenados.map(l=>{
+      const atrasado = !l.concluido && l.data && l.data < hoje;
+      return `
+      <div class="item">
+        <button class="del" onclick="delLembrete('${l.id}')">excluir</button>
+        <b style="${l.concluido? 'text-decoration:line-through;color:var(--muted)':''}">${l.tipo}${l.descricao? ' — '+l.descricao:''}</b>
+        <div class="meta">${petNome(l.petId)} · ${clienteNome(pets.find(p=>p.id===l.petId)?.clienteId)}</div>
+        <div class="meta">Previsto: ${l.data? new Date(l.data+'T00:00:00').toLocaleDateString('pt-BR'):''}</div>
+        ${l.concluido? '<div class="tag">Concluído</div>' : atrasado? '<div class="tag" style="background:#fee2e2;color:#b91c1c">Atrasado</div>' : '<div class="tag">Pendente</div>'}
+        ${!l.concluido? `<div><button class="btn" style="padding:6px 10px;font-size:12px" onclick="toggleLembreteConcluido('${l.id}')">Marcar concluído</button></div>`:''}
+      </div>`;
+    }).join('') : '<div class="empty">Nenhum lembrete cadastrado.</div>'}
+  </div>`;
+}
+async function addLembrete(){
+  const petId=document.getElementById('l_pet').value;
+  if(!petId) return;
+  lembretes.push({id:uid(), petId, tipo:document.getElementById('l_tipo').value,
+    descricao:document.getElementById('l_desc').value.trim(),
+    data:document.getElementById('l_data').value, concluido:false});
+  renderMain(); await persist();
+}
+async function toggleLembreteConcluido(id){
+  const l = lembretes.find(x=>x.id===id);
+  if(l){ l.concluido = true; }
+  renderMain(); await persist();
+}
+async function delLembrete(id){
+  lembretes = lembretes.filter(l=>l.id!==id);
+  renderMain(); await persist();
 }
 
 function xmlEscape(s){
