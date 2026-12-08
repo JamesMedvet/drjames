@@ -954,19 +954,20 @@ async function gerarReceita(atendimentoId){
   if(!win){ alert('Permita pop-ups para visualizar.'); return; }
   win.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Receituário - ${pet.nome||''}</title>
 <style>
-body{font-family:Georgia,'Times New Roman',serif;max-width:700px;margin:24px auto;padding:0 16px;color:#1e293b}
+body{font-family:Georgia,'Times New Roman',serif;max-width:720px;margin:24px auto;padding:0 16px;color:#1e293b}
 .cab{display:flex;gap:12px;align-items:center;border-bottom:2px solid #0f2b48;padding-bottom:10px;margin-bottom:16px}
 .cab img{width:56px;height:56px;border-radius:50%;object-fit:cover}
 .cab b{font-size:15px}
 .cab small{display:block;font-size:12px;color:#64748b}
 h1{font-size:16px;text-align:center;letter-spacing:1px;margin:14px 0}
-table{width:100%;border-collapse:collapse;margin-bottom:14px;font-size:13px}
-td{padding:4px 0;vertical-align:top}
+table.dados-receita{width:100%;border-collapse:collapse;margin-bottom:16px;font-size:13px;border:1.5px solid #0f2b48}
+table.dados-receita th, table.dados-receita td{border:1px solid #0f2b48;padding:6px 10px;vertical-align:top;text-align:left}
+table.dados-receita th{background:#f1f5f9;color:#0f2b48;font-size:12px;text-transform:uppercase;letter-spacing:0.4px}
 .med{margin-bottom:10px}
 .med b{font-size:14px}
 .med i{display:block;font-size:13px;margin-top:2px}
-.rodape{margin-top:40px;text-align:center}
-.rodape img{max-width:220px;display:block;margin:0 auto}
+.rodape{margin-top:36px;text-align:center}
+.rodape img.assinatura{max-width:220px;max-height:90px;object-fit:contain;display:block;margin:0 auto 6px}
 .verif{font-size:10px;color:#64748b;text-align:center;margin-top:30px;line-height:1.5}
 @media print{ .noprint{display:none} }
 </style></head><body>
@@ -975,18 +976,29 @@ td{padding:4px 0;vertical-align:top}
   <div><b>Médico Veterinário James Barbosa Andrade</b><small>CRMV/MS 6923 · www.drjames.com.br</small></div>
 </div>
 <h1>RECEITUÁRIO VETERINÁRIO</h1>
-<table>
-  <tr><td width="50%"><b>Animal:</b> ${pet.nome||''}</td><td><b>Peso:</b> ${pet.peso? pet.peso+' kg':''}</td></tr>
-  <tr><td><b>Espécie:</b> ${pet.especie||''}</td><td><b>Sexo:</b> ${pet.sexo||''}</td></tr>
-  <tr><td><b>Raça:</b> ${pet.raca||''}</td><td><b>Idade:</b> ${pet.idade||''}</td></tr>
-  <tr><td><b>Pelagem:</b> ${pet.pelagem||'-'}</td><td><b>Chip:</b> ${pet.chip||'-'}</td></tr>
-  <tr><td><b>Responsável:</b> ${cli.nome||''}</td><td><b>CPF:</b> ${cli.cpf||''}</td></tr>
+<table class="dados-receita">
+  <thead>
+    <tr><th colspan="2">Dados do Proprietário</th></tr>
+  </thead>
+  <tbody>
+    <tr><td width="60%"><b>Proprietário / Responsável:</b> ${cli.nome||'-'}</td><td><b>CPF:</b> ${cli.cpf||'-'}</td></tr>
+    <tr><td><b>Telefone:</b> ${cli.telefone||'-'}</td><td><b>Endereço:</b> ${cli.endereco||'-'}</td></tr>
+  </tbody>
+  <thead>
+    <tr><th colspan="2">Dados do Animal</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><b>Animal:</b> ${pet.nome||'-'}</td><td><b>Peso:</b> ${pet.peso? pet.peso+' kg':'-'}</td></tr>
+    <tr><td><b>Espécie:</b> ${pet.especie||'-'}</td><td><b>Sexo:</b> ${pet.sexo||'-'}</td></tr>
+    <tr><td><b>Raça:</b> ${pet.raca||'-'}</td><td><b>Idade:</b> ${pet.idade||'-'}</td></tr>
+    <tr><td><b>Pelagem / Cor:</b> ${pet.pelagem||pet.cor||'-'}</td><td><b>Chip:</b> ${pet.chip||'-'}</td></tr>
+  </tbody>
 </table>
 <div><b>USO ORAL</b></div>
 ${meds.map(m=>`<div class="med"><b>${m.nome}</b>${m.apresentacao? ' — '+m.apresentacao:''}<i>${m.posologia||''}</i></div>`).join('') || '<p>Nenhum medicamento selecionado.</p>'}
 <p>Campo Grande, MS, ${dataStr}</p>
 <div class="rodape">
-  <img src="data:image/png;base64,${SIG_B64}">
+  <img class="assinatura" src="data:image/png;base64,${SIG_B64}" alt="Assinatura do Médico Veterinário">
   <b>James Barbosa Andrade</b><br>Médico Veterinário — CRMV/MS 6923
 </div>
 <div class="verif">Código de verificação: ${hash}</div>
