@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Receita — Atendimento e Prescrição</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { margin: 24px; background: #f5f7fa; color: #1f2937; }
+    .container { max-width: 960px; margin: 0 auto; display: grid; gap: 20px; }
+    .card { background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    h2 { margin-top: 0; font-size: 1.2rem; border-bottom: 1px solid #e5e7eb; padding-bottom: 8px; }
+    .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 12px; }
+    label { display: flex; flex-direction: column; font-size: 0.85rem; font-weight: 600; gap: 4px; }
+    select, input, textarea { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.92rem; }
+    button { padding: 9px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.9rem; }
+    .btn-add { background: #2563eb; color: #fff; }
+    .btn-add:hover { background: #1d4ed8; }
+    .btn-gen { background: #059669; color: #fff; margin-top: 12px; }
+    .btn-gen:hover { background: #047857; }
+    .btn-remove { background: #fee2e2; color: #991b1b; padding: 5px 10px; font-size: 0.8rem; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
+    th, td { border-bottom: 1px solid #e5e7eb; padding: 8px; text-align: left; }
+    th { background: #f8fafc; }
+    .receita-box { border: 1px solid #d1d5db; border-radius: 8px; padding: 18px; margin-top: 14px; background: #fcfcfd; }
+    .muted { color: #6b7280; font-size: 0.85rem; }
+    .cabecalho-prof { text-align: center; border-bottom: 2px solid #2563eb; padding-bottom: 10px; margin-bottom: 15px; }
+    .cabecalho-prof h3 { margin: 0; font-size: 1.2rem; color: #1e3a8a; }
+    .cabecalho-prof p { margin: 2px 0; font-size: 0.85rem; color: #4b5563; }
+    @media print {
+      body { background: #fff; margin: 0; }
+      .no-print { display: none !important; }
+      .card { box-shadow: none; padding: 0; border: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- 1. REGISTRO DO ATENDIMENTO (USO NA CONSULTA) -->
+    <div class="card no-print">
+      <h2>1. Medicamentos Utilizados no Atendimento (Uso Interno)</h2>
+      <p class="muted">Itens aplicados na consulta ficam apenas no prontuário/atendimento e não preenchem a receita automaticamente.</p>
+      <div class="grid-form">
+        <label>
+          Medicamento (mesmo DB)
+          <select id="atendMedSelect"></select>
+        </label>
+        <label>
+          Quantidade usada
+          <input type="text" id="atendQtd" placeholder="Ex.: 1 ml / 1 comp." />
+        </label>
+        <label>
+          Via
+          <input type="text" id="atendVia" placeholder="Ex.: SC, IM, VO" />
+        </label>
+      </div>
+      <button type="button" class="btn-add" id="btnAddAtendimento">Adicionar ao Atendimento</button>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Medicamento</th>
+            <th>Qtd. usada</th>
+            <th>Via</th>
+            <th>Ação</th>
+          </tr>
+        </thead>
+        <tbody id="atendListaBody">
+          <tr><td colspan="4" class="muted">Nenhum medicamento registrado no atendimento.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 2. FORMULÁRIO DA PRIMEIRA RECEITA -->
+    <div class="card no-print">
+      <h2>2. Formulário da Primeira Receita</h2>
+      <div class="grid-form">
+        <label>
+          Paciente
+          <input type="text" id="pacienteNome" placeholder="Nome do paciente" />
+        </label>
+        <label>
+          Responsável / Tutor
+          <input type="text" id="responsavelNome" placeholder="Nome do responsável" />
+        </label>
+      </div>
+
+      <div class="grid-form">
+        <label>
+          Medicamento a receitar (mesmo DB)
+          <select id="receitaMedSelect"></select>
+        </label>
+        <label>
+          Posologia
+          <input type="text" id="receitaPosologia" placeholder="Ex.: 1 comp. a cada 12h" />
+        </label>
+        <label>
+          Duração
+          <input type="text" id="receitaDuracao" placeholder="Ex.: Por 7 dias" />
+        </label>
+        <label>
+          Quantidade total
+          <input type="text" id="receitaQtdTotal" placeholder="Ex.: 14 comprimidos" />
+        </label>
+      </div>
+
+      <label style="margin-bottom: 12px;">
+        Observações do item (opcional)
+        <input type="text" id="receitaObs" placeholder="Ex.: Administrar após alimentação" />
+      </label>
+
+      <button type="button" class="btn-add" id="btnAddReceita">Adicionar à Receita</button>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Medicamento</th>
+            <th>Posologia</th>
+            <th>Duração</th>
+            <th>Qtd. total</th>
+            <th>Observações</th>
+            <th>Ação</th>
+          </tr>
+        </thead>
+        <tbody id="receitaListaBody">
+          <tr><td colspan="6" class="muted">Nenhum medicamento adicionado à receita ainda.</td></tr>
+        </tbody>
+      </table>
+
+      <button type="button" class="btn-gen" id="btnGerarReceita">Gerar Receita</button>
+    </div>
+
+    <!-- 3. RECEITA GERADA -->
+    <div class="card" id="receitaSaidaContainer" style="display: none;">
+      <h2 class="no-print">3. Receita Emitida</h2>
+      <div id="receitaSaidaConteudo" class="receita-box"></div>
+      <button type="button" class="btn-add no-print" style="margin-top: 12px;" onclick="window.print()">Imprimir / Salvar PDF</button>
+    </div>
+
+  </div>
+
+  <script>
+    // Parâmetros recebidos da URL (quando aberto pelo crm.html)
+    const urlParams = new URLSearchParams(window.location.search);
+    const pacienteParam = urlParams.get('paciente');
+    const tutorParam = urlParams.get('tutor');
+
+    if (pacienteParam) document.getElementById('pacienteNome').value = pacienteParam;
+    if (tutorParam) document.getElementById('responsavelNome').value = tutorParam;
+
+    // Banco único de medicamentos
+    const dbMedicamentos = [
+      { id: 1, nome: "Amoxicilina + Clavulanato", concentracao: "250 mg", apresentacao: "Comprimido" },
+      { id: 2, nome: "Meloxicam", concentracao: "0,5 mg", apresentacao: "Comprimido" },
+      { id: 3, nome: "Dipirona Sódica", concentracao: "500 mg/mL", apresentacao: "Solução injetável/oral" },
+      { id: 4, nome: "Omeprazol", concentracao: "20 mg", apresentacao: "Cápsula" },
+      { id: 5, nome: "Cefalexina", concentracao: "500 mg", apresentacao: "Comprimido" }
+    ];
+
+    const medicamentosAtendimento = [];
+    const medicamentosReceita = [];
+
+    const atendMedSelect = document.getElementById("atendMedSelect");
+    const receitaMedSelect = document.getElementById("receitaMedSelect");
+
+    function formatarMed(med) {
+      return `${med.nome} ${med.concentracao} (${med.apresentacao})`;
+    }
+
+    function popularDropdowns() {
+      const optionsHtml = dbMedicamentos
+        .map(med => `<option value="${med.id}">${formatarMed(med)}</option>`)
+        .join("");
+
+      atendMedSelect.innerHTML = optionsHtml;
+      receitaMedSelect.innerHTML = optionsHtml;
+    }
+
+    function renderAtendimento() {
+      const tbody = document.getElementById("atendListaBody");
+      if (medicamentosAtendimento.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="muted">Nenhum medicamento registrado no atendimento.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = medicamentosAtendimento.map((item, index) => `
+        <tr>
+          <td>${item.descricao}</td>
+          <td>${item.quantidade || "-"}</td>
+          <td>${item.via || "-"}</td>
+          <td><button type="button" class="btn-remove" onclick="removerAtendimento(${index})">Remover</button></td>
+        </tr>
+      `).join("");
+    }
+
+    function renderReceitaForm() {
+      const tbody = document.getElementById("receitaListaBody");
+      if (medicamentosReceita.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="muted">Nenhum medicamento adicionado à receita ainda.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = medicamentosReceita.map((item, index) => `
+        <tr>
+          <td>${item.descricao}</td>
+          <td>${item.posologia}</td>
+          <td>${item.duracao}</td>
+          <td>${item.quantidadeTotal || "-"}</td>
+          <td>${item.observacao || "-"}</td>
+          <td><button type="button" class="btn-remove" onclick="removerReceita(${index})">Remover</button></td>
+        </tr>
+      `).join("");
+    }
+
+    function removerAtendimento(index) {
+      medicamentosAtendimento.splice(index, 1);
+      renderAtendimento();
+    }
+
+    function removerReceita(index) {
+      medicamentosReceita.splice(index, 1);
+      renderReceitaForm();
+    }
+
+    document.getElementById("btnAddAtendimento").addEventListener("click", () => {
+      const medId = Number(atendMedSelect.value);
+      const med = dbMedicamentos.find(m => m.id === medId);
+      const quantidade = document.getElementById("atendQtd").value.trim();
+      const via = document.getElementById("atendVia").value.trim();
+
+      medicamentosAtendimento.push({
+        medicamentoId: med.id,
+        descricao: formatarMed(med),
+        quantidade,
+        via
+      });
+
+      document.getElementById("atendQtd").value = "";
+      document.getElementById("atendVia").value = "";
+      renderAtendimento();
+    });
+
+    document.getElementById("btnAddReceita").addEventListener("click", () => {
+      const medId = Number(receitaMedSelect.value);
+      const med = dbMedicamentos.find(m => m.id === medId);
+      const posologia = document.getElementById("receitaPosologia").value.trim();
+      const duracao = document.getElementById("receitaDuracao").value.trim();
+      const quantidadeTotal = document.getElementById("receitaQtdTotal").value.trim();
+      const observacao = document.getElementById("receitaObs").value.trim();
+
+      if (!posologia || !duracao) {
+        alert("Preencha ao menos a posologia e a duração antes de adicionar.");
+        return;
+      }
+
+      medicamentosReceita.push({
+        medicamentoId: med.id,
+        descricao: formatarMed(med),
+        posologia,
+        duracao,
+        quantidadeTotal,
+        observacao
+      });
+
+      document.getElementById("receitaPosologia").value = "";
+      document.getElementById("receitaDuracao").value = "";
+      document.getElementById("receitaQtdTotal").value = "";
+      document.getElementById("receitaObs").value = "";
+      renderReceitaForm();
+    });
+
+    document.getElementById("btnGerarReceita").addEventListener("click", () => {
+      if (medicamentosReceita.length === 0) {
+        alert("Adicione pelo menos um medicamento à receita antes de gerar.");
+        return;
+      }
+
+      const paciente = document.getElementById("pacienteNome").value.trim() || "Não informado";
+      const responsavel = document.getElementById("responsavelNome").value.trim() || "Não informado";
+      const dataAtual = new Date().toLocaleDateString("pt-BR");
+
+      const itensHtml = medicamentosReceita.map((item, i) => `
+        <div style="margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px dashed #d1d5db;">
+          <strong>${i + 1}. ${item.descricao}</strong>
+          ${item.quantidadeTotal ? ` — <span>Qtd.: ${item.quantidadeTotal}</span>` : ""}<br />
+          <span><strong>Posologia:</strong> ${item.posologia}</span><br />
+          <span><strong>Duração:</strong> ${item.duracao}</span>
+          ${item.observacao ? `<br /><span><strong>Obs.:</strong> ${item.observacao}</span>` : ""}
+        </div>
+      `).join("");
+
+      document.getElementById("receitaSaidaConteudo").innerHTML = `
+        <div class="cabecalho-prof">
+          <h3>Dr. James Andrade — Médico Veterinário</h3>
+          <p>Atendimento Veterinário em Domicílio</p>
+        </div>
+        <p><strong>Data:</strong> ${dataAtual}</p>
+        <p><strong>Paciente:</strong> ${paciente} &nbsp;|&nbsp; <strong>Tutor/Responsável:</strong> ${responsavel}</p>
+        <hr style="margin: 15px 0; border: 0; border-top: 1px solid #cbd5e1;" />
+        ${itensHtml}
+        <div style="margin-top: 40px; text-align: center;" class="only-print">
+          <p>____________________________________________________</p>
+          <p><strong>Dr. James Andrade</strong><br>Médico Veterinário</p>
+        </div>
+      `;
+
+      document.getElementById("receitaSaidaContainer").style.display = "block";
+    });
+
+    // Inicialização
+    popularDropdowns();
+    renderAtendimento();
+    renderReceitaForm();
+  </script>
+</body>
+</html>
