@@ -65,7 +65,7 @@ textarea{resize:vertical;min-height:50px}
   <div class="logo"><img src="icon-192.png" alt="Dr. James Andrade"></div>
   <div><h1>Dr. James Andrade<small>CRM Veterinário · drjames.com.br</small></h1></div>
   <div id="authArea"></div>
-  <button type="button" class="btn-hdr" onclick="openConfigIAModal()" style="margin-left:4px">⚙️ IA</button>
+  
 </header>
 <nav id="nav"></nav>
 <main id="main"></main>
@@ -313,7 +313,7 @@ function atendimentoItemHtml(a){
         ${a.formaPagamento? `<div class="tag">${a.formaPagamento}</div>`:''}
         ${a.observacoes? `<div class="meta">Obs: ${a.observacoes}</div>`:''}
         <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">
-          <button class="btn" style="padding:6px 10px;font-size:12px;margin:0;background:var(--teal-dark)" onclick="gerarOrientacaoHistoricoIA('${a.id}')">✨ IA</button>
+          
           <button class="btn" style="padding:6px 10px;font-size:12px;margin:0;background:#25D366" onclick="enviarWhatsApp('${a.id}')">WhatsApp</button>
           ${(a.medicamentosIds&&a.medicamentosIds.length)? `<button class="btn" style="padding:6px 10px;font-size:12px;margin:0" onclick="gerarReceita('${a.id}')">Receita Tela</button>`:''}
           ${(a.medicamentosIds&&a.medicamentosIds.length)? `<button class="btn" style="padding:6px 10px;font-size:12px;margin:0;background:transparent;color:var(--teal);border:1px solid var(--teal)" onclick="gerarReceitaDocx('${a.id}')">Receita (.docx)</button>`:''}
@@ -775,9 +775,9 @@ function viewAtendimentos(){
     <label>Observações</label><textarea id="a_obs"></textarea>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px">
       <button type="button" class="btn" style="margin-top:0" onclick="addAtendimento()">Salvar atendimento</button>
-      <button type="button" class="btn" style="margin-top:0;background:var(--teal-dark)" onclick="gerarOrientacaoFormularioIA()">✨ Orientação com IA</button>
+      
     </div>
-    <div id="iaSugestaoBox"></div>
+    
   </div>
   <div class="card">
     <h2>Histórico (${atendimentos.length})</h2>
