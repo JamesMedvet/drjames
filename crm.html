@@ -554,7 +554,7 @@ function renderNav(){
     `<button class="${tab===n.id?'active':''}" onclick="setTab('${n.id}')">${n.label}</button>`
   ).join('');
 }
-function setTab(t){ tab=t; renderNav(); renderMain(); }
+function setTab(t){ tab=t; renderAuth(); renderNav(); renderMain(); }
 
 function renderMain(){
   const el = document.getElementById('main');
@@ -1161,7 +1161,7 @@ td{padding:5px 0;vertical-align:top}
   win.document.close();
 }
 
-renderNav(); renderMain();
+renderAuth(); renderNav(); renderMain();
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('service-worker.js').catch(()=>{}); }
 </script>
 </body>
