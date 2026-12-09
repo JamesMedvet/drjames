@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM Veterinário - Atendimento</title>
+    <link rel="stylesheet" href="css/app.css">
+    <link rel="manifest" href="manifest.json">
+</head>
+<body>
+    <header class="app-header">
+        <div>
+            <h1>Atendimento Veterinário</h1>
+            <small class="subtitle">Dr. James Andrade • Médico Veterinário</small>
+        </div>
+        <a href="admin/index.html" class="btn-admin">Painel de Gestão</a>
+    </header>
+
+    <main id="app" class="container">
+        <section class="card" aria-label="Busca rápida">
+            <label for="busca-atendimento"><strong>Localizar tutor, WhatsApp ou paciente</strong></label>
+            <input
+                type="search"
+                id="busca-atendimento"
+                placeholder="Digite o nome do tutor, WhatsApp, nome do animal ou raça..."
+                autocomplete="off"
+            >
+            <div id="resultados-busca" class="resultados-busca"></div>
+        </section>
+
+        <section class="grid-atendimento">
+            <article class="card" aria-label="Ficha do atendimento">
+                <div class="card-header-row">
+                    <h2 id="titulo-form-atendimento">Novo Atendimento</h2>
+                    <span id="badge-edicao" class="badge hidden">Editando</span>
+                </div>
+
+                <form id="form-atendimento">
+                    <input type="hidden" id="atendimento-id" name="id">
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="nome-tutor">Nome do Tutor *</label>
+                            <input type="text" id="nome-tutor" name="tutor" required placeholder="Nome completo do tutor">
+                        </div>
+                        <div class="form-group">
+                            <label for="telefone-tutor">Telefone / WhatsApp *</label>
+                            <input type="tel" id="telefone-tutor" name="telefone" required placeholder="(67) 99999-9999">
+                        </div>
+                    </div>
+
+                    <div class="form-row-3">
+                        <div class="form-group">
+                            <label for="nome-pet">Nome do Animal *</label>
+                            <input type="text" id="nome-pet" name="pet" required placeholder="Ex: Thor">
+                        </div>
+                        <div class="form-group">
+                            <label for="especie-pet">Espécie *</label>
+                            <select id="especie-pet" name="especie" required>
+                                <option value="Canina">Canina (Cão)</option>
+                                <option value="Felina">Felina (Gato)</option>
+                                <option value="Ave">Ave</option>
+                                <option value="Silvestre/Exótico">Silvestre / Exótico</option>
+                                <option value="Equina">Equina</option>
+                                <option value="Outra">Outra</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="raca-pet">Raça</label>
+                            <input type="text" id="raca-pet" name="raca" placeholder="Ex: SRD, Shih-tzu, Siamês">
+                        </div>
+                    </div>
+
+                    <div class="form-row-3">
+                        <div class="form-group">
+                            <label for="peso-pet">Peso (kg)</label>
+                            <input type="number" id="peso-pet" name="peso" step="0.01" min="0" placeholder="Ex: 12.50">
+                        </div>
+                        <div class="form-group">
+                            <label for="tipo-atendimento">Tipo de Atendimento</label>
+                            <select id="tipo-atendimento" name="tipo">
+                                <option value="Atendimento em domicílio">Atendimento em domicílio</option>
+                                <option value="Consulta / Retorno">Consulta / Retorno</option>
+                                <option value="Vacinação / Preventivo">Vacinação / Preventivo</option>
+                                <option value="Procedimento / Coleta">Procedimento / Coleta</option>
+                                <option value="Urgência">Urgência</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="data-atendimento">Data</label>
+                            <input type="date" id="data-atendimento" name="data">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="queixa-conduta">Anamnese, Exame Físico e Conduta</label>
+                        <textarea
+                            id="queixa-conduta"
+                            name="conduta"
+                            rows="5"
+                            placeholder="Queixa principal, parâmetros clínicos, cálculo de dose pelo peso, prescrição e orientações..."
+                        ></textarea>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="valor-atendimento">Valor do Atendimento (R$)</label>
+                            <input type="number" id="valor-atendimento" name="valor" step="0.01" min="0" placeholder="0,00">
+                        </div>
+                        <div class="form-group">
+                            <label for="status-pagamento">Status do Pagamento</label>
+                            <select id="status-pagamento" name="statusPagamento">
+                                <option value="Pago">Pago</option>
+                                <option value="Pendente">Pendente</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="acoes-form">
+                        <button type="submit" id="btn-salvar-atendimento" class="btn-primary">Salvar Atendimento</button>
+                        <button type="button" id="btn-limpar-form" class="btn-secondary">Limpar / Novo</button>
+                    </div>
+                </form>
+            </article>
+
+            <aside class="card" aria-label="Histórico recente">
+                <div class="card-header-row">
+                    <h2>Atendimentos Recentes</h2>
+                    <span id="contador-recentes" class="badge">0</span>
+                </div>
+                <div id="lista-atendimentos" class="lista-cards">
+                    <p class="muted">Nenhum atendimento registrado ainda.</p>
+                </div>
+            </aside>
+        </section>
+    </main>
+
+    <!-- Scripts dos módulos -->
+    <script src="js/util.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/financeiro.js"></script>
+    <script src="js/ui.js"></script>
+    <script>
+        window.addEventListener('DOMContentLoaded', async () => {
+            await CrmStore.init();
+            if (window.CrmUi && typeof CrmUi.initAtendimento === 'function') {
+                CrmUi.initAtendimento();
+            }
+        });
+    </script>
+</body>
+</html>
