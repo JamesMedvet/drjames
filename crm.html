@@ -1,85 +1,37 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CRM Veterinário — Painel de Atendimentos</title>
-  <style>
-    * { box-sizing: border-box; font-family: Arial, sans-serif; }
-    body { margin: 24px; background: #f1f5f9; color: #0f172a; }
-    .container { max-width: 1000px; margin: 0 auto; display: grid; gap: 20px; }
-    .header { background: #1e293b; color: #fff; padding: 20px; border-radius: 10px; }
-    .header h1 { margin: 0; font-size: 1.5rem; }
-    .card { background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
-    .btn { padding: 9px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.9rem; text-decoration: none; display: inline-block; }
-    .btn-primary { background: #2563eb; color: #fff; }
-    .btn-primary:hover { background: #1d4ed8; }
-    .btn-success { background: #059669; color: #fff; }
-    .btn-success:hover { background: #047857; }
-    table { width: 100%; border-collapse: collapse; margin-top: 15px; }
-    th, td { border-bottom: 1px solid #e2e8f0; padding: 12px; text-align: left; }
-    th { background: #f8fafc; color: #475569; }
-    .badge { background: #e0f2fe; color: #0369a1; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: bold; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM Veterinário - Atendimento</title>
+    <link rel="stylesheet" href="css/app.css">
+    <link rel="manifest" href="manifest.json">
 </head>
 <body>
-  <div class="container">
-    <div class="header">
-      <h1>CRM Veterinário — Dr. James Andrade</h1>
-      <p style="margin: 5px 0 0; color: #94a3b8; font-size: 0.9rem;">Gestão de Atendimentos Domiciliares e Emissão de Receitas</p>
-    </div>
+    <header class="app-header">
+        <h1>Atendimento Veterinário</h1>
+        <a href="admin/index.html" class="btn-admin">Painel de Gestão</a>
+    </header>
 
-    <div class="card">
-      <div style="display: flex; justify-content: space-between; align-items: center;">
-        <h2>Atendimentos do Dia / Histórico</h2>
-        <button class="btn btn-primary" onclick="abrirReceitaEmBranco()">+ Nova Receita em Branco</button>
-      </div>
+    <main id="app" class="container">
+        <!-- Interfaces de atendimento rápido -->
+        <p>Carregando sistema de atendimento...</p>
+    </main>
 
-      <table>
-        <thead>
-          <tr>
-            <th>Data</th>
-            <th>Paciente</th>
-            <th>Tutor</th>
-            <th>Status</th>
-            <th>Ações</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>08/12/2026</td>
-            <td>Rex (Cão)</td>
-            <td>Carlos Silva</td>
-            <td><span class="badge">Em Atendimento</span></td>
-            <td>
-              <button class="btn btn-success" onclick="gerarReceitaPara('Rex', 'Carlos Silva')">Emitir 1ª Receita</button>
-            </td>
-          </tr>
-          <tr>
-            <td>08/12/2026</td>
-            <td>Mia (Gato)</td>
-            <td>Ana Souza</td>
-            <td><span class="badge">Concluído</span></td>
-            <td>
-              <button class="btn btn-success" onclick="gerarReceitaPara('Mia', 'Ana Souza')">Emitir 1ª Receita</button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-
-  <script>
-    // Função para abrir a receita.html passando dados do atendimento via URL
-    function gerarReceitaPara(paciente, tutor) {
-      const url = `receita.html?paciente=${encodeURIComponent(paciente)}&tutor=${encodeURIComponent(tutor)}`;
-      window.location.href = url; // Ou window.open(url, '_blank') para abrir em nova aba
-    }
-
-    // Abrir receita.html em branco sem pré-preenchimento
-    function abrirReceitaEmBranco() {
-      window.location.href = 'receita.html';
-    }
-  </script>
+    <!-- Scripts dos módulos -->
+    <script src="js/util.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/financeiro.js"></script>
+    <script>
+        // Inicialização do atendimento
+        window.addEventListener('DOMContentLoaded', async () => {
+            if (window.CrmStore && typeof CrmStore.init === 'function') {
+                await CrmStore.init();
+            }
+            console.log("Sistema de atendimento pronto.");
+        });
+    </script>
 </body>
 </html>
