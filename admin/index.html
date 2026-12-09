@@ -9,28 +9,97 @@
 <body>
     <header class="app-header">
         <a href="../crm.html" class="btn-back">← Voltar para o Atendimento</a>
-        <h1>Painel de Gestão e Admin</h1>
+        <div>
+            <h1>Painel de Gestão e Admin</h1>
+            <small class="subtitle">Financeiro, Histórico Completo e Backup</small>
+        </div>
     </header>
 
     <main id="admin-app" class="container">
-        <!-- Interfaces da gestão serão montadas aqui -->
-        <p>Carregando ferramentas administrativas...</p>
+        <!-- Indicadores Financeiros e Operacionais -->
+        <section class="kpi-grid" aria-label="Resumo gerencial">
+            <div class="card kpi-card">
+                <span class="kpi-label">Total de Atendimentos</span>
+                <strong id="kpi-total-atendimentos" class="kpi-value">0</strong>
+            </div>
+            <div class="card kpi-card">
+                <span class="kpi-label">Faturamento Recebido</span>
+                <strong id="kpi-recebido" class="kpi-value text-success">R$ 0,00</strong>
+            </div>
+            <div class="card kpi-card">
+                <span class="kpi-label">Valores Pendentes</span>
+                <strong id="kpi-pendente" class="kpi-value text-warning">R$ 0,00</strong>
+            </div>
+            <div class="card kpi-card">
+                <span class="kpi-label">Tutores Cadastrados</span>
+                <strong id="kpi-tutores" class="kpi-value">0</strong>
+            </div>
+        </section>
+
+        <!-- Ferramentas de Backup e Relatórios -->
+        <section class="card" aria-label="Backup e Exportação">
+            <h2>Backup e Segurança dos Dados</h2>
+            <p class="muted">Os dados ficam salvos localmente neste navegador. Exporte backups periódicos para guardar no Google Drive ou transferir entre dispositivos.</p>
+            <div class="acoes-form">
+                <button type="button" id="btn-exportar-json" class="btn-primary">Exportar Backup (.JSON)</button>
+                <button type="button" id="btn-exportar-csv" class="btn-secondary">Exportar Planilha (.CSV)</button>
+                <label for="input-importar-json" class="btn-secondary btn-file">
+                    Restaurar Backup (.JSON)
+                    <input type="file" id="input-importar-json" accept=".json" hidden>
+                </label>
+            </div>
+        </section>
+
+        <!-- Tabela / Lista Gerencial Completa -->
+        <section class="card" aria-label="Histórico geral de atendimentos">
+            <div class="card-header-row">
+                <h2>Histórico Completo de Atendimentos</h2>
+                <div class="filtros-inline">
+                    <input type="search" id="admin-busca" placeholder="Filtrar por tutor, pet, espécie ou raça...">
+                    <select id="admin-filtro-status">
+                        <option value="todos">Todos os status</option>
+                        <option value="Pago">Pagos</option>
+                        <option value="Pendente">Pendentes</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="tabela-admin">
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Tutor / WhatsApp</th>
+                            <th>Paciente (Espécie / Raça / Peso)</th>
+                            <th>Tipo</th>
+                            <th>Valor</th>
+                            <th>Status</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-tabela-corpo">
+                        <tr>
+                            <td colspan="7" class="muted">Carregando registros...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
     </main>
 
     <!-- Scripts dos módulos -->
     <script src="../js/util.js"></script>
     <script src="../js/store.js"></script>
     <script src="../js/auth.js"></script>
-    <script src="../js/ui.js"></script>
     <script src="../js/financeiro.js"></script>
     <script src="../js/relatorios-backup.js"></script>
+    <script src="../js/ui.js"></script>
     <script>
-        // Inicialização dos módulos
         window.addEventListener('DOMContentLoaded', async () => {
-            if (window.CrmStore && typeof CrmStore.init === 'function') {
-                await CrmStore.init();
+            await CrmStore.init();
+            if (window.CrmUi && typeof CrmUi.initAdmin === 'function') {
+                CrmUi.initAdmin();
             }
-            console.log("Ambiente administrativo pronto.");
         });
     </script>
 </body>
