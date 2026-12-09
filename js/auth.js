@@ -1,2 +1,9 @@
-// Placeholder de módulo - mantenha ou substitua pelo seu arquivo real
-console.log("Módulo carregado.");
+window.CrmAuth = {
+    perfilAtual() {
+        return {
+            nome: 'Dr. James Andrade',
+            titulo: 'Médico Veterinário',
+            modo: 'Local'
+        };
+    }
+};
