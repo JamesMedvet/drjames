@@ -4,7 +4,9 @@ window.CrmRelatorios = {
             sistema: 'CRM Veterinário - Dr. James Andrade',
             exportadoEm: new Date().toISOString(),
             totalRegistros: CrmStore.atendimentos.length,
-            atendimentos: CrmStore.listarTodos()
+            totalTutoresPets: CrmStore.tutoresPets.length,
+            atendimentos: CrmStore.listarTodos(),
+            tutoresPets: CrmStore.tutoresPets
         };
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
@@ -48,11 +50,7 @@ window.CrmRelatorios = {
     async importarJSON(arquivo) {
         const texto = await arquivo.text();
         const dados = JSON.parse(texto);
-        const lista = Array.isArray(dados) ? dados : dados.atendimentos;
-        if (!Array.isArray(lista)) {
-            throw new Error('O arquivo não contém uma lista válida de atendimentos.');
-        }
-        CrmStore.substituirTodos(lista);
-        return lista.length;
+        CrmStore.substituirTodos(dados);
+        return CrmStore.atendimentos.length;
     }
 };

@@ -17,6 +17,12 @@ window.CrmFinanceiro = {
             }
         }
 
+        for (const cad of CrmStore.tutoresPets) {
+            if (cad.tutor) {
+                tutoresUnicos.add(cad.tutor.trim().toLowerCase());
+            }
+        }
+
         return {
             totalAtendimentos: registros.length,
             totalRecebido,
