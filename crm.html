@@ -3,83 +3,66 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CRM Veterinário - Atendimento | Dr. James Barbosa Andrade</title>
+    <title>CRM Veterinário - Atendimento | Dr. James Andrade</title>
     <link rel="stylesheet" href="css/app.css">
     <link rel="manifest" href="manifest.json">
-    <style>
-        .brand-wrap {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
-        .brand-logo-gif-wrap {
-            width: 64px;
-            height: 64px;
-            flex-shrink: 0;
-            border-radius: 14px;
-            overflow: hidden;
-            background: #e6f7fa;
-            box-shadow: 0 2px 8px rgba(15, 118, 110, 0.22);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .brand-logo-gif {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-        }
-        .brand-info h1 {
-            margin: 0 0 2px 0;
-            line-height: 1.2;
-        }
-        .brand-info .subtitle {
-            display: block;
-            line-height: 1.35;
-        }
-        .brand-info .contact-bar {
-            display: block;
-            font-size: 0.78rem;
-            opacity: 0.92;
-            margin-top: 2px;
-        }
-    </style>
 </head>
 <body>
     <header class="app-header">
-        <div class="brand-wrap">
-            <!-- Logo animado GIF (salve o seu arquivo 1000835224.gif em assets/logo-animado.gif) -->
-            <div class="brand-logo-gif-wrap">
-                <img
-                    src="assets/logo-animado.gif"
-                    alt="Logo animado Dr. James Barbosa Andrade — Clínica e Cirurgia de Pequenos Animais"
-                    class="brand-logo-gif"
-                >
-            </div>
+        <div class="brand-area">
+            <img
+                src="images/logo.gif"
+                data-fallback="images/logo-sem-texto.png"
+                alt="Logo Dr. James Andrade"
+                class="brand-logo"
+                onerror="if (!this.dataset.triedFallback && this.dataset.fallback) { this.dataset.triedFallback = '1'; this.src = this.dataset.fallback; } else { this.style.display = 'none'; }"
+            >
             <div class="brand-info">
-                <h1>Atendimento Veterinário</h1>
-                <small class="subtitle"><strong>Dr. James Barbosa Andrade</strong> • Médico Veterinário — CRMV-MS 6923</small>
-                <small class="subtitle">Pós-graduação em Clínica e Cirurgia de Pequenos Animais • Atendimento Domiciliar</small>
-                <small class="contact-bar">Tel./WhatsApp: (67) 99943-4907 • E-mail: jamesbarbosaandrade@gmail.com</small>
+                <div class="brand-top-line">
+                    <span class="brand-name">Dr. James Andrade</span>
+                    <span class="brand-badge">Médico Veterinário</span>
+                </div>
+                <h1 class="brand-title">Atendimento Veterinário</h1>
+                <a href="https://drjames.com.br" target="_blank" rel="noopener" class="brand-site">drjames.com.br</a>
             </div>
         </div>
-        <a href="admin/index.html" class="btn-admin">Painel de Gestão</a>
+        <div class="header-actions">
+            <a href="admin/index.html" class="btn-admin">Painel de Gestão</a>
+        </div>
     </header>
 
     <main id="app" class="container">
-        <section class="card" aria-label="Busca rápida">
-            <label for="busca-atendimento"><strong>Localizar tutor, WhatsApp ou paciente</strong></label>
-            <input
-                type="search"
-                id="busca-atendimento"
-                placeholder="Digite o nome do tutor, WhatsApp, nome do animal ou raça..."
-                autocomplete="off"
-            >
+        <!-- Carregamento rápido de Tutor e/ou Pet já cadastrado para o atendimento -->
+        <section class="card" aria-label="Carregar tutor ou pet cadastrado">
+            <h2>Carregar Tutor ou Pet Cadastrado no Atendimento</h2>
+            <div class="form-row-3">
+                <div class="form-group">
+                    <label for="select-tutor-cadastrado">Tutor já cadastrado</label>
+                    <select id="select-tutor-cadastrado">
+                        <option value="">-- Selecione um tutor --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="select-pet-cadastrado">Pet cadastrado do tutor</label>
+                    <select id="select-pet-cadastrado">
+                        <option value="">-- Selecione um pet --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="busca-atendimento">Ou buscar por nome / WhatsApp / pet</label>
+                    <input
+                        type="search"
+                        id="busca-atendimento"
+                        placeholder="Digite tutor, WhatsApp, pet ou raça..."
+                        autocomplete="off"
+                    >
+                </div>
+            </div>
             <div id="resultados-busca" class="resultados-busca"></div>
         </section>
 
         <section class="grid-atendimento">
+            <!-- Coluna principal: Ficha de Atendimento -->
             <article class="card" aria-label="Ficha do atendimento">
                 <div class="card-header-row">
                     <h2 id="titulo-form-atendimento">Novo Atendimento</h2>
@@ -88,6 +71,8 @@
 
                 <form id="form-atendimento">
                     <input type="hidden" id="atendimento-id" name="id">
+                    <input type="hidden" id="tutor-id-vinculado" name="tutorId">
+                    <input type="hidden" id="pet-id-vinculado" name="petId">
 
                     <div class="form-row">
                         <div class="form-group">
@@ -130,7 +115,7 @@
                         <div class="form-group">
                             <label for="tipo-atendimento">Tipo de Atendimento</label>
                             <select id="tipo-atendimento" name="tipo">
-                                <option value="Atendimento em domicílio" selected>Atendimento em domicílio</option>
+                                <option value="Atendimento em domicílio">Atendimento em domicílio</option>
                                 <option value="Consulta / Retorno">Consulta / Retorno</option>
                                 <option value="Vacinação / Preventivo">Vacinação / Preventivo</option>
                                 <option value="Procedimento / Coleta">Procedimento / Coleta</option>
@@ -169,20 +154,78 @@
 
                     <div class="acoes-form">
                         <button type="submit" id="btn-salvar-atendimento" class="btn-primary">Salvar Atendimento</button>
+                        <button type="button" id="btn-gerar-receita-docx" class="btn-secondary">Gerar Receita (.DOCX)</button>
                         <button type="button" id="btn-limpar-form" class="btn-secondary">Limpar / Novo</button>
                     </div>
                 </form>
             </article>
 
-            <aside class="card" aria-label="Histórico recente">
-                <div class="card-header-row">
-                    <h2>Atendimentos Recentes</h2>
-                    <span id="contador-recentes" class="badge">0</span>
-                </div>
-                <div id="lista-atendimentos" class="lista-cards">
-                    <p class="muted">Nenhum atendimento registrado ainda.</p>
-                </div>
-            </aside>
+            <!-- Coluna lateral: Atendimentos Recentes + Cadastro Dedicado de Tutores e Pets -->
+            <div class="coluna-lateral">
+                <aside class="card" aria-label="Histórico recente">
+                    <div class="card-header-row">
+                        <h2>Atendimentos Recentes</h2>
+                        <span id="contador-recentes" class="badge">0</span>
+                    </div>
+                    <div id="lista-atendimentos" class="lista-cards">
+                        <p class="muted">Nenhum atendimento registrado ainda.</p>
+                    </div>
+                </aside>
+
+                <section class="card" aria-label="Cadastro de tutor e pet">
+                    <div class="card-header-row">
+                        <h2>Cadastro de Tutor e Pet</h2>
+                        <span id="contador-cadastros" class="badge">0</span>
+                    </div>
+
+                    <form id="form-cadastro-pet" class="form-cadastro-compacto">
+                        <input type="hidden" id="cad-pet-id" name="petId">
+                        <div class="form-group">
+                            <label for="cad-tutor-nome">Tutor *</label>
+                            <input type="text" id="cad-tutor-nome" name="tutor" required placeholder="Nome do tutor">
+                        </div>
+                        <div class="form-group">
+                            <label for="cad-tutor-fone">Telefone / WhatsApp *</label>
+                            <input type="tel" id="cad-tutor-fone" name="telefone" required placeholder="(67) 99999-9999">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="cad-pet-nome">Nome do Pet *</label>
+                                <input type="text" id="cad-pet-nome" name="pet" required placeholder="Ex: Luna">
+                            </div>
+                            <div class="form-group">
+                                <label for="cad-pet-especie">Espécie *</label>
+                                <select id="cad-pet-especie" name="especie" required>
+                                    <option value="Canina">Canina (Cão)</option>
+                                    <option value="Felina">Felina (Gato)</option>
+                                    <option value="Ave">Ave</option>
+                                    <option value="Silvestre/Exótico">Silvestre / Exótico</option>
+                                    <option value="Equina">Equina</option>
+                                    <option value="Outra">Outra</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="cad-pet-raca">Raça</label>
+                                <input type="text" id="cad-pet-raca" name="raca" placeholder="Ex: SRD">
+                            </div>
+                            <div class="form-group">
+                                <label for="cad-pet-peso">Peso (kg)</label>
+                                <input type="number" id="cad-pet-peso" name="peso" step="0.01" min="0" placeholder="Ex: 8.40">
+                            </div>
+                        </div>
+                        <div class="acoes-form">
+                            <button type="submit" class="btn-primary btn-sm">Salvar Tutor/Pet</button>
+                            <button type="button" id="btn-limpar-cadastro" class="btn-secondary btn-sm">Limpar</button>
+                        </div>
+                    </form>
+
+                    <div id="lista-tutores-pets" class="lista-cards mt-1">
+                        <p class="muted">Nenhum tutor ou pet cadastrado ainda.</p>
+                    </div>
+                </section>
+            </div>
         </section>
     </main>
 
@@ -191,6 +234,7 @@
     <script src="js/store.js"></script>
     <script src="js/auth.js"></script>
     <script src="js/financeiro.js"></script>
+    <script src="js/receita-docx.js"></script>
     <script src="js/ui.js"></script>
     <script>
         window.addEventListener('DOMContentLoaded', async () => {
