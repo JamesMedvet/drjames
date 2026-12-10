@@ -9,7 +9,7 @@
     <!-- Open Graph (Facebook/WhatsApp) -->
     <meta property="og:title" content="Dr. James Andrade — Atendimento Veterinário Domiciliar">
     <meta property="og:description" content="Consultas, vacinação, exames e tratamentos veterinários no conforto do seu lar em Campo Grande - MS. CRMV/MS 6923.">
-    <meta property="og:image" content="https://www.drjames.com.br/images/logo-animado.gif">
+    <meta property="og:image" content="https://www.drjames.com.br/images/logo.png">
     <meta property="og:url" content="https://www.drjames.com.br/">
     <meta property="og:type" content="website">
 
@@ -22,6 +22,91 @@
     <link rel="icon" type="image/png" href="images/logo-sem-texto.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <style id="animated-logo-styles">
+/* ===== LOGO ANIMADO ===== */
+@keyframes logoFloat {
+    0%, 100% {
+        transform: translateY(0px) rotate(0deg);
+    }
+    50% {
+        transform: translateY(-3px) rotate(-1.5deg);
+    }
+}
+
+@keyframes logoAuraPulse {
+    0%, 100% {
+        filter: drop-shadow(0 2px 6px rgba(14, 165, 233, 0.22));
+    }
+    50% {
+        filter: drop-shadow(0 4px 14px rgba(15, 118, 110, 0.42));
+    }
+}
+
+@keyframes logoShineSweep {
+    0% {
+        transform: translateX(-140%) skewX(-22deg);
+    }
+    45%, 100% {
+        transform: translateX(260%) skewX(-22deg);
+    }
+}
+
+.logo {
+    position: relative;
+    overflow: hidden;
+    border-radius: 12px;
+    padding: 4px 8px 4px 4px;
+}
+
+.logo::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 45%;
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.45) 50%,
+        rgba(255, 255, 255, 0) 100%
+    );
+    transform: translateX(-140%) skewX(-22deg);
+    animation: logoShineSweep 4.8s ease-in-out infinite;
+    pointer-events: none;
+}
+
+.logo img {
+    height: 54px;
+    width: auto;
+    object-fit: contain;
+    animation: logoFloat 3.4s ease-in-out infinite, logoAuraPulse 3.4s ease-in-out infinite;
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease;
+    will-change: transform, filter;
+}
+
+.logo:hover img {
+    animation-play-state: paused;
+    transform: scale(1.1) rotate(2deg);
+    filter: drop-shadow(0 6px 16px rgba(14, 165, 233, 0.48));
+}
+
+.logo-text-group .logo-title {
+    transition: color 0.25s ease, transform 0.25s ease;
+}
+
+.logo:hover .logo-text-group .logo-title {
+    color: var(--secondary-hover);
+    transform: translateX(2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .logo::after,
+    .logo img {
+        animation: none !important;
+    }
+}
+</style>
     <link rel="stylesheet" href="css/styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -30,7 +115,7 @@
     <!-- Header -->
     <header>
         <div class="container header-container">
-            <a href="index.html" class="logo">
+            <a href="index.html" class="logo" data-animated-logo="true">
                 <img src="images/logo.png" alt="Logo Dr. James Andrade">
                 <div class="logo-text-group">
                     <span class="logo-title">Dr. James Andrade</span>
