@@ -3,28 +3,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script src="js/main.js"></script>
-    <style>
-      body { padding-top: 100px; }
-    </style>
-    
-    <!-- SEO Meta Tags -->
-    <title>Serviços Veterinários Domiciliares - Dr. James Andrade | Campo Grande MS</title>
+    <title>Serviços Veterinários Domiciliares — Dr. James Andrade | Campo Grande MS</title>
     <meta name="description" content="Consultas, vacinação, tratamentos e exames veterinários no conforto da sua casa. Atendimento 24h em Campo Grande MS. CRMV/MS 6923.">
     <meta name="keywords" content="consulta veterinária domiciliar, vacinação pet em casa, tratamento veterinário domiciliar, exames veterinários">
     
+    <link rel="icon" type="image/png" href="images/logo-sem-texto.png">
     <link rel="stylesheet" href="css/styles.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
     <!-- Header -->
     <header>
         <div class="container header-container">
-            <div class="logo">
-                <img src="images/logo.png" alt="Dr. James Andrade Logo">
-                <h1>Dr. James Andrade</h1>
-            </div>
+            <a href="index.html" class="logo">
+                <img src="images/logo.png" alt="Logo Dr. James Andrade">
+                <div class="logo-text-group">
+                    <span class="logo-title">Dr. James Andrade</span>
+                    <span class="logo-subtitle">Médico Veterinário • CRMV/MS 6923</span>
+                </div>
+            </a>
             <nav aria-label="Menu principal">
                 <ul>
                     <li><a href="index.html">Página Inicial</a></li>
@@ -58,68 +56,68 @@
     <section class="page-header">
         <div class="container">
             <h1>Serviços Veterinários Domiciliares</h1>
-            <p>Atendimento completo 24 horas no conforto da sua casa</p>
+            <p>Atendimento completo 24 horas no conforto da sua casa em Campo Grande - MS</p>
         </div>
     </section>
 
     <!-- Serviços Section -->
     <section class="services-page">
         <div class="container">
-            <div class="service-detail">
+            <div id="consulta" class="service-detail">
                 <div class="service-image">
                     <img src="images/service-consulta-large.jpg" alt="Consulta Veterinária Domiciliar em Campo Grande">
                 </div>
                 <div class="service-info">
                     <h2>Consulta Veterinária Domiciliar</h2>
-                    <p>Realize consultas veterinárias completas sem sair de casa. Nosso atendimento domiciliar proporciona uma avaliação detalhada da saúde do seu pet em um ambiente familiar, reduzindo o estresse e facilitando o diagnóstico.</p>
-                    <p>Durante a consulta, realizamos exame físico completo, avaliação de sinais clínicos, orientações sobre cuidados específicos e, quando necessário, indicação de exames complementares.</p>
-                    <p><strong>Ideal para:</strong> Avaliações de rotina, check-ups, pets idosos, animais com dificuldade de locomoção</p>
-                    <a href="index.html#contato" class="cta-button">📞 Agendar Consulta</a>
+                    <p>Realize consultas veterinárias completas sem sair de casa. O atendimento domiciliar proporciona uma avaliação detalhada da saúde do seu pet em um ambiente familiar, reduzindo o estresse e facilitando o diagnóstico clínico.</p>
+                    <p>Durante a consulta, realizamos exame físico completo, aferição de parâmetros vitais, orientações nutricionais e comportamentais e, quando necessário, solicitação de exames complementares.</p>
+                    <p><strong>Ideal para:</strong> Avaliações de rotina, check-ups, filhotes, pets idosos e animais com dificuldade de locomoção.</p>
+                    <a href="index.html#contato" class="cta-button"><i class="fas fa-calendar-check"></i> Agendar Consulta</a>
                 </div>
             </div>
 
-            <div class="service-detail">
+            <div id="vacinacao" class="service-detail">
                 <div class="service-image">
                     <img src="images/service-vacinacao-large.jpg" alt="Vacinação de Pets em Domicílio">
                 </div>
                 <div class="service-info">
                     <h2>Vacinação em Casa</h2>
-                    <p>Mantenha as vacinas do seu pet em dia sem o estresse de deslocamentos. Oferecemos serviço de vacinação domiciliar com todas as vacinas necessárias para cães e gatos, seguindo protocolos rigorosos de conservação e aplicação.</p>
-                    <p>Antes da vacinação, realizamos uma avaliação clínica para garantir que seu pet está em condições adequadas para receber a vacina, maximizando a eficácia e segurança do procedimento.</p>
-                    <p><strong>Vacinas disponíveis:</strong> V8, V10, antirrábica, giárdia, gripe canina, e todas as vacinas do protocolo felino</p>
-                    <a href="index.html#contato" class="cta-button">💉 Agendar Vacinação</a>
+                    <p>Mantenha o protocolo vacinal do seu pet em dia sem o estresse de deslocamentos. Oferecemos vacinação domiciliar para cães e gatos com rigoroso controle térmico e vacinas de alta eficácia.</p>
+                    <p>Antes de cada aplicação, realizamos avaliação clínica completa para assegurar que seu animal está apto a receber a imunização com total segurança.</p>
+                    <p><strong>Vacinas disponíveis:</strong> V8, V10, antirrábica, giárdia, gripe canina e protocolo completo para felinos.</p>
+                    <a href="index.html#contato" class="cta-button"><i class="fas fa-syringe"></i> Agendar Vacinação</a>
                 </div>
             </div>
 
-            <div class="service-detail">
+            <div id="tratamento" class="service-detail">
                 <div class="service-image">
                     <img src="images/service-tratamento-large.jpg" alt="Tratamento Veterinário Domiciliar">
                 </div>
                 <div class="service-info">
                     <h2>Tratamento e Acompanhamento</h2>
-                    <p>Realizamos o tratamento necessário de patologias diagnosticadas, com acompanhamento contínuo. Nosso serviço domiciliar permite que seu pet receba os cuidados médicos necessários no conforto do seu lar.</p>
-                    <p>Desenvolvemos planos de tratamento personalizados, com monitoramento regular da evolução clínica e ajustes quando necessário, garantindo a melhor recuperação possível para seu animal.</p>
-                    <p><strong>Tratamentos incluem:</strong> Medicações, curativos, acompanhamento pós-operatório, terapia de suporte</p>
-                    <a href="index.html#contato" class="cta-button">🩺 Solicitar Tratamento</a>
+                    <p>Realizamos o tratamento clínico de patologias agudas e crônicas com acompanhamento contínuo no conforto do seu lar.</p>
+                    <p>Desenvolvemos planos terapêuticos individualizados, com administração de medicamentos, fluidoterapia, curativos e monitoramento regular da evolução do paciente.</p>
+                    <p><strong>Tratamentos incluem:</strong> Medicações injetáveis/orais, curativos, acompanhamento pós-operatório e terapia de suporte.</p>
+                    <a href="index.html#contato" class="cta-button"><i class="fas fa-stethoscope"></i> Solicitar Tratamento</a>
                 </div>
             </div>
 
-            <div class="service-detail">
+            <div id="exames" class="service-detail">
                 <div class="service-image">
                     <img src="images/service-exames-large.jpg" alt="Coleta de Exames Veterinários em Casa">
                 </div>
                 <div class="service-info">
-                    <h2>Exames Laboratoriais - Coleta Domiciliar</h2>
-                    <p>Oferecemos coleta domiciliar para diversos exames laboratoriais:</p>
-                    <ul style="margin: 15px 0;">
-                        <li>✓ Hemograma completo</li>
-                        <li>✓ Bioquímico (função renal, hepática, etc.)</li>
-                        <li>✓ Exame de urina</li>
-                        <li>✓ Coproparasitológico</li>
-                        <li>✓ Outros exames laboratoriais</li>
+                    <h2>Exames Laboratoriais — Coleta Domiciliar</h2>
+                    <p>Coleta domiciliar rápida e tranquila para diversos exames diagnósticos:</p>
+                    <ul>
+                        <li><i class="fas fa-check text-teal"></i> Hemograma completo</li>
+                        <li><i class="fas fa-check text-teal"></i> Perfil bioquímico (função renal, hepática, glicemia)</li>
+                        <li><i class="fas fa-check text-teal"></i> Exame de urina (urinálise)</li>
+                        <li><i class="fas fa-check text-teal"></i> Exame coproparasitológico</li>
+                        <li><i class="fas fa-check text-teal"></i> Sorologias e testes rápidos (FIV/FeLV, Leishmaniose, Erliquiose)</li>
                     </ul>
-                    <p>As amostras são coletadas em casa e encaminhadas para laboratórios parceiros de confiança, garantindo resultados precisos sem a necessidade de deslocamento do seu pet.</p>
-                    <a href="index.html#contato" class="cta-button">🔬 Solicitar Exames</a>
+                    <p>As amostras são devidamente acondicionadas e encaminhadas a laboratórios veterinários parceiros de referência.</p>
+                    <a href="index.html#contato" class="cta-button"><i class="fas fa-vial"></i> Solicitar Exames</a>
                 </div>
             </div>
 
@@ -127,32 +125,24 @@
                 <h2>Por que Escolher o Atendimento Domiciliar?</h2>
                 <div class="benefits-grid">
                     <div class="benefit-item">
-                        <div class="benefit-icon">
-                            <i class="fas fa-heart"></i>
-                        </div>
+                        <div class="benefit-icon"><i class="fas fa-heart"></i></div>
                         <h3>Redução do Estresse</h3>
-                        <p>Seu pet é atendido em ambiente familiar, sem o estresse de transportes e salas de espera lotadas.</p>
+                        <p>Seu pet é atendido em ambiente familiar, sem o desconforto de transporte e salas de espera.</p>
                     </div>
                     <div class="benefit-item">
-                        <div class="benefit-icon">
-                            <i class="fas fa-home"></i>
-                        </div>
+                        <div class="benefit-icon"><i class="fas fa-home"></i></div>
                         <h3>Comodidade Total</h3>
-                        <p>Economize tempo e evite deslocamentos, recebendo atendimento veterinário de qualidade em casa.</p>
+                        <p>Economize tempo e receba atendimento veterinário completo diretamente na sua residência.</p>
                     </div>
                     <div class="benefit-item">
-                        <div class="benefit-icon">
-                            <i class="fas fa-user-md"></i>
-                        </div>
+                        <div class="benefit-icon"><i class="fas fa-user-md"></i></div>
                         <h3>Atendimento Exclusivo</h3>
-                        <p>Cada visita é dedicada 100% ao seu animal, permitindo uma avaliação mais detalhada e personalizada.</p>
+                        <p>Cada visita é dedicada 100% ao seu animal, permitindo avaliação detalhada e personalizada.</p>
                     </div>
                     <div class="benefit-item">
-                        <div class="benefit-icon">
-                            <i class="fas fa-clock"></i>
-                        </div>
+                        <div class="benefit-icon"><i class="fas fa-clock"></i></div>
                         <h3>Disponibilidade 24h</h3>
-                        <p>Atendimento disponível a qualquer hora, inclusive em emergências, finais de semana e feriados.</p>
+                        <p>Plantão disponível a qualquer hora para emergências, finais de semana e feriados.</p>
                     </div>
                 </div>
             </div>
@@ -164,7 +154,7 @@
         <div class="container">
             <h2>Agende sua Consulta Agora</h2>
             <p>Proporcione ao seu pet o melhor atendimento veterinário no conforto do seu lar.</p>
-            <a href="index.html#contato" class="cta-button">📞 Entrar em Contato</a>
+            <a href="index.html#contato" class="cta-button"><i class="fab fa-whatsapp"></i> Entrar em Contato</a>
         </div>
     </section>
 
@@ -175,11 +165,11 @@
                 <h3>Dr. James Andrade</h3>
                 <p>Médico Veterinário</p>
                 <p><strong>CRMV/MS 6923</strong></p>
-                <p style="margin-top: 10px; font-size: 0.9em;">Atendimento Veterinário Domiciliar<br>Campo Grande - MS</p>
+                <p>Atendimento Veterinário Domiciliar em Campo Grande - MS.</p>
                 <div class="social-links">
-                    <a href="https://www.facebook.com/james.andrade.41251/" class="social-icon" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
-                    <a href="https://www.instagram.com/james.medvet?igsh=YzljYTk1ODg3Zg%3D%3D" class="social-icon" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
-                    <a href="https://wa.me/5567999434907" class="social-icon" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+                    <a href="https://www.facebook.com/james.andrade.41251/" target="_blank" rel="noopener noreferrer" class="social-icon" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                    <a href="https://www.instagram.com/james.medvet?igsh=YzljYTk1ODg3Zg%3D%3D" target="_blank" rel="noopener noreferrer" class="social-icon" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                    <a href="https://wa.me/5567999434907" target="_blank" rel="noopener noreferrer" class="social-icon" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
                 </div>
             </div>
             <div class="footer-col">
@@ -206,11 +196,11 @@
                 <p><i class="fas fa-phone"></i> <a href="tel:+5567999434907">(67) 99943-4907</a></p>
                 <p><i class="fas fa-envelope"></i> <a href="mailto:jamesbarbosaandrade@gmail.com">jamesbarbosaandrade@gmail.com</a></p>
                 <p><i class="fas fa-map-marker-alt"></i> Campo Grande - MS</p>
-                <p style="margin-top: 10px;"><i class="fas fa-clock"></i> <strong>24 horas</strong></p>
+                <p><i class="fas fa-clock"></i> <strong>24 horas</strong></p>
             </div>
         </div>
         <div class="copyright">
-            <p>&copy; 2025 Dr. James Andrade - CRMV/MS 6923. Todos os direitos reservados.</p>
+            <p>&copy; 2026 Dr. James Andrade — CRMV/MS 6923. Todos os direitos reservados.</p>
         </div>
     </footer>
 
@@ -220,7 +210,7 @@
     </a>
 
     <!-- Botão WhatsApp -->
-    <a href="https://wa.me/5567999434907?text=Olá%20Dr.%20James!%20Gostaria%20de%20saber%20mais%20sobre%20os%20serviços%20veterinários%20domiciliares." 
+    <a href="https://wa.me/5567999434907?text=Ol%C3%A1%20Dr.%20James!%20Gostaria%20de%20saber%20mais%20sobre%20os%20servi%C3%A7os%20veterin%C3%A1rios%20domiciliares." 
        class="whatsapp-float" 
        target="_blank" 
        rel="noopener noreferrer"
@@ -229,6 +219,5 @@
     </a>
 
     <script src="js/main.js"></script>
-    
 </body>
 </html>

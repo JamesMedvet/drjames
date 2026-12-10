@@ -3,38 +3,43 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dr. James Andrade - Atendimento Veterinário Domiciliar</title>
-    <meta name="description" content="Atendimento veterinário domiciliar em Campo Grande - MS. Dr. James Andrade oferece consultas, vacinação e tratamento com conforto e humanização para seu pet.">
+    <title>Dr. James Andrade — Atendimento Veterinário Domiciliar em Campo Grande - MS</title>
+    <meta name="description" content="Atendimento veterinário domiciliar em Campo Grande - MS. Dr. James Andrade (CRMV/MS 6923) oferece consultas, vacinação, exames e tratamentos no conforto do seu lar.">
     
     <!-- Open Graph (Facebook/WhatsApp) -->
-    <meta property="og:title" content="Dr. James Andrade - Atendimento Veterinário Domiciliar">
-    <meta property="og:description" content="Atendimento veterinário domiciliar em Campo Grande - MS. Dr. James Andrade oferece consultas, vacinação e tratamento com conforto e humanização para seu pet.">
-    <meta property="og:image" content="https://jamesmedvet.github.io/drjames/images/hero-imagev2@2x.webp">
-    <meta property="og:url" content="https://jamesmedvet.github.io/drjames/">
+    <meta property="og:title" content="Dr. James Andrade — Atendimento Veterinário Domiciliar">
+    <meta property="og:description" content="Consultas, vacinação, exames e tratamentos veterinários no conforto do seu lar em Campo Grande - MS. CRMV/MS 6923.">
+    <meta property="og:image" content="https://www.drjames.com.br/images/logo.png">
+    <meta property="og:url" content="https://www.drjames.com.br/">
     <meta property="og:type" content="website">
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Dr. James Andrade - Atendimento Veterinário Domiciliar">
-    <meta name="twitter:description" content="Atendimento veterinário domiciliar em Campo Grande - MS. Dr. James Andrade oferece consultas, vacinação e tratamento com conforto e humanização para seu pet.">
-    <meta name="twitter:image" content="https://jamesmedvet.github.io/drjames/images/hero-imagev2@2x.webp">
+    <meta name="twitter:title" content="Dr. James Andrade — Atendimento Veterinário Domiciliar">
+    <meta name="twitter:description" content="Atendimento veterinário domiciliar em Campo Grande - MS. Dr. James Andrade oferece consultas, vacinação e tratamento com conforto e humanização.">
+    <meta name="twitter:image" content="https://www.drjames.com.br/images/logo.png">
+
+    <link rel="icon" type="image/png" href="images/logo-sem-texto.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="css/styles.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
     <!-- Header -->
     <header>
         <div class="container header-container">
-            <div class="logo">
-                <img src="images/logo.png" alt="Dr. James Andrade Logo">
-                <p class="logo-title">Dr. James Andrade</p>
-            </div>
-            <nav>
+            <a href="index.html" class="logo">
+                <img src="images/logo.png" alt="Logo Dr. James Andrade">
+                <div class="logo-text-group">
+                    <span class="logo-title">Dr. James Andrade</span>
+                    <span class="logo-subtitle">Médico Veterinário • CRMV/MS 6923</span>
+                </div>
+            </a>
+            <nav aria-label="Menu principal">
                 <ul>
-                    <li><a href="index.html">Página Inicial</a></li>
+                    <li><a href="index.html" aria-current="page">Página Inicial</a></li>
                     <li><a href="graduacao.html">Graduação</a></li>
                     <li><a href="servicos.html">Serviços</a></li>
                     <li><a href="cuidados.html">Cuidados</a></li>
@@ -65,12 +70,23 @@
     <section class="hero">
         <div class="container hero-content">
             <div class="hero-text animate">
-                <h1>Bem-vindo ao Atendimento Veterinário Domiciliar do Dr. James!</h1>
-                <p>Ofereço cuidados veterinários de alta qualidade diretamente no conforto do seu lar. Minha missão é proporcionar saúde e bem-estar aos seus animais de estimação com atendimento personalizado e humanizado.</p>
-                <a href="#contato" class="cta-button">Agendar Consulta</a>
+                <span class="hero-badge"><i class="fas fa-house-medical"></i> Atendimento Domiciliar em Campo Grande - MS</span>
+                <h1>Cuidado Veterinário Completo no Conforto do Seu Lar</h1>
+                <p>Consultas clínicas, vacinação, coleta de exames e tratamentos sem o estresse do transporte ou de salas de espera. Atendimento humanizado, exclusivo e dedicado ao bem-estar do seu pet.</p>
+                <div class="hero-actions">
+                    <a href="https://wa.me/5567999434907?text=Ol%C3%A1%20Dr.%20James!%20Gostaria%20de%20agendar%20um%20atendimento%20domiciliar." target="_blank" rel="noopener noreferrer" class="cta-button cta-button-whatsapp">
+                        <i class="fab fa-whatsapp"></i> Agendar pelo WhatsApp
+                    </a>
+                    <a href="servicos.html" class="cta-button">Conhecer Serviços</a>
+                </div>
+                <div class="hero-trust">
+                    <span><i class="fas fa-check-circle"></i> CRMV/MS 6923</span>
+                    <span><i class="fas fa-check-circle"></i> Plantão 24h Emergências</span>
+                    <span><i class="fas fa-check-circle"></i> Cães e Gatos</span>
+                </div>
             </div>
             <div class="hero-image animate delay-1">
-                <img src="images/hero-image.jpg?v=2" alt="Dr. James com um pet">
+                <img src="images/hero-imagev2@2x.webp" alt="Dr. James Andrade — Atendimento Veterinário Domiciliar">
             </div>
         </div>
     </section>
@@ -80,6 +96,7 @@
         <div class="container">
             <div class="diferencial-title animate">
                 <h2>Por que Escolher o Atendimento Domiciliar?</h2>
+                <p class="section-subtitle">Mais tranquilidade para o seu animal e praticidade total para toda a família.</p>
             </div>
             <div class="cards-container">
                 <div class="card animate delay-1">
@@ -87,21 +104,21 @@
                         <i class="fas fa-home"></i>
                     </div>
                     <h3>Conveniência e Comodidade</h3>
-                    <p>Sem precisar sair de casa, seu pet recebe atendimento de qualidade.</p>
+                    <p>Sem precisar enfrentar trânsito ou sair de casa, seu pet recebe avaliação clínica completa no ambiente dele.</p>
                 </div>
                 <div class="card animate delay-2">
                     <div class="card-icon">
                         <i class="fas fa-heart"></i>
                     </div>
                     <h3>Redução de Estresse</h3>
-                    <p>Evite o estresse de transportes e salas de espera para seus animais.</p>
+                    <p>Evite o trauma de caixas de transporte, trajetos de carro e contato com outros animais em salas de espera.</p>
                 </div>
                 <div class="card animate delay-3">
                     <div class="card-icon">
                         <i class="fas fa-user-md"></i>
                     </div>
-                    <h3>Atendimento Personalizado</h3>
-                    <p>Cada visita é dedicada exclusivamente ao seu animal.</p>
+                    <h3>Atendimento Exclusivo</h3>
+                    <p>Cada visita é dedicada 100% ao seu pet, com escuta atenta ao tutor e exame físico minucioso.</p>
                 </div>
             </div>
         </div>
@@ -112,6 +129,7 @@
         <div class="container">
             <div class="services-title animate">
                 <h2>Nossos Serviços</h2>
+                <p class="section-subtitle">Estrutura clínica portátil para cuidar da prevenção, diagnóstico e recuperação do seu pet.</p>
             </div>
             <div class="services-grid">
                 <div class="service-item animate delay-1">
@@ -119,9 +137,9 @@
                         <img src="images/service-consulta.jpg" alt="Consulta Veterinária" loading="lazy">
                     </div>
                     <div class="service-content">
-                        <h3>Consulta</h3>
-                        <p>Avaliação completa da saúde do seu pet no conforto do seu lar.</p>
-                        <a href="servicos.html" class="cta-button">Ver Detalhes</a>
+                        <h3>Consulta Clínica</h3>
+                        <p>Avaliação completa da saúde do seu pet, check-ups preventivos e diagnóstico clínico no conforto do seu lar.</p>
+                        <a href="servicos.html#consulta" class="cta-button">Ver Detalhes</a>
                     </div>
                 </div>
                 <div class="service-item animate delay-2">
@@ -129,9 +147,9 @@
                         <img src="images/service-vacinacao.jpg" alt="Vacinação" loading="lazy">
                     </div>
                     <div class="service-content">
-                        <h3>Vacinação</h3>
-                        <p>Mantenha as vacinas do seu pet em dia sem sair de casa.</p>
-                        <a href="servicos.html" class="cta-button">Ver Detalhes</a>
+                        <h3>Vacinação em Casa</h3>
+                        <p>Protocolos vacinais completos para cães e gatos com vacinas importadas e avaliação clínica prévia.</p>
+                        <a href="servicos.html#vacinacao" class="cta-button">Ver Detalhes</a>
                     </div>
                 </div>
                 <div class="service-item animate delay-3">
@@ -139,9 +157,9 @@
                         <img src="images/service-tratamento.jpg" alt="Tratamento" loading="lazy">
                     </div>
                     <div class="service-content">
-                        <h3>Tratamento</h3>
-                        <p>Tratamento de patologias diagnosticadas, com acompanhamento.</p>
-                        <a href="servicos.html" class="cta-button">Ver Detalhes</a>
+                        <h3>Tratamentos e Exames</h3>
+                        <p>Acompanhamento terapêutico, curativos, medicações e coleta domiciliar para exames laboratoriais.</p>
+                        <a href="servicos.html#tratamento" class="cta-button">Ver Detalhes</a>
                     </div>
                 </div>
             </div>
@@ -155,10 +173,10 @@
                 <img src="images/about-image.jpg" alt="Dr. James Andrade" loading="lazy">
             </div>
             <div class="about-content animate delay-1">
-                <h2>Sobre Dr. James</h2>
-                <p>Olá! Sou o Dr. James, médico veterinário com 6 anos de experiência em cuidados animais. Formado pela Uniderp, concentrei-me em atendimento clínico e emergências veterinárias.</p>
-                <p>Meu objetivo é proporcionar um serviço prático e confortável, trazendo a clínica veterinária até você. Sou Responsável Técnico do Canil Tucky Bulldogs e possuo pós-graduação em Clínica e Cirúrgica de Pequenos Animais.</p>
-                <p>Acredito que o atendimento domiciliar proporciona menos estresse para os pets e mais comodidade para os tutores, resultando em uma experiência mais positiva para todos.</p>
+                <h2>Sobre Dr. James Andrade</h2>
+                <p>Olá! Sou o <strong>Dr. James Andrade (CRMV/MS 6923)</strong>, médico veterinário formado pela Uniderp com atuação dedicada ao atendimento clínico, emergencial e preventivo de pequenos animais em Campo Grande - MS.</p>
+                <p>Possuo pós-graduação em <strong>Clínica e Cirúrgica de Pequenos Animais</strong> e atuo como Responsável Técnico do Canil Tucky Bulldogs, unindo rigor técnico à empatia no cuidado diário.</p>
+                <p>Meu propósito é levar uma medicina veterinária resolutiva, segura e acolhedora até a sua casa, respeitando o ritmo e o bem-estar de cada paciente.</p>
                 <a href="graduacao.html" class="cta-button">Ver Formação Completa</a>
             </div>
         </div>
@@ -169,22 +187,20 @@
         <div class="container">
             <div class="testimonials-title animate">
                 <h2>O que dizem os Tutores</h2>
+                <p class="section-subtitle">A confiança de quem cuida de seus melhores amigos com carinho e responsabilidade.</p>
             </div>
             <div class="testimonials-grid">
-                <!-- Depoimento 1 -->
                 <div class="testimonial-card animate delay-1">
                     <p class="quote">"O atendimento domiciliar do Dr. James é um diferencial! Meu pet ficou muito mais calmo e o cuidado foi excelente. Recomendo a todos!"</p>
-                    <p class="author">- Ana Lúcia, Tutora do Max</p>
+                    <p class="author">— Ana Lúcia, Tutora do Max</p>
                 </div>
-                <!-- Depoimento 2 -->
                 <div class="testimonial-card animate delay-2">
                     <p class="quote">"Profissionalismo e carinho em um só lugar. A comodidade de não precisar sair de casa é impagável. Nota 10!"</p>
-                    <p class="author">- João Pedro, Tutor da Luna</p>
+                    <p class="author">— João Pedro, Tutor da Luna</p>
                 </div>
-                <!-- Depoimento 3 -->
                 <div class="testimonial-card animate delay-3">
                     <p class="quote">"O Dr. James é atencioso e muito competente. O atendimento em casa reduziu muito o estresse da minha gata. Confiança total!"</p>
-                    <p class="author">- Maria Eduarda, Tutora da Mia</p>
+                    <p class="author">— Maria Eduarda, Tutora da Mia</p>
                 </div>
             </div>
         </div>
@@ -195,16 +211,17 @@
         <div class="container">
             <div class="contact-title animate">
                 <h2>Entre em Contato</h2>
+                <p class="section-subtitle">Agende uma visita ou tire suas dúvidas diretamente pelo WhatsApp.</p>
             </div>
             <div class="contact-container">
                 <div class="contact-info animate delay-1">
-                    <h3>Informações de Contato</h3>
+                    <h3>Informações de Atendimento</h3>
                     <div class="contact-item">
                         <div class="contact-icon">
-                            <i class="fas fa-phone"></i>
+                            <i class="fab fa-whatsapp"></i>
                         </div>
                         <div class="contact-text">
-                            <h4>Telefone</h4>
+                            <h4>Telefone / WhatsApp</h4>
                             <p>(67) 99943-4907</p>
                         </div>
                     </div>
@@ -223,7 +240,7 @@
                         </div>
                         <div class="contact-text">
                             <h4>Área de Atendimento</h4>
-                            <p>Campo Grande - MS</p>
+                            <p>Campo Grande - MS (Atendimento em Domicílio)</p>
                         </div>
                     </div>
                     <div class="contact-item">
@@ -232,30 +249,31 @@
                         </div>
                         <div class="contact-text">
                             <h4>Horário de Atendimento</h4>
-                            <p>24 horas - Emergências e Agendamentos</p>
-                            <p class="small-text">(Atendimento 24h para emergências. Agendamentos em horário comercial.)</p>
+                            <p>24 horas — Emergências e Agendamentos</p>
+                            <p class="small-text">Atendimento 24h para urgências e emergências. Consultas de rotina e vacinas com horário marcado.</p>
                         </div>
                     </div>
                 </div>
                 <div class="contact-form animate delay-2">
+                    <h3>Solicitar Agendamento</h3>
                     <form id="contact-form">
                         <div class="form-group">
-                            <label for="name">Nome</label>
-                            <input type="text" id="name" name="name" required>
+                            <label for="name">Seu Nome</label>
+                            <input type="text" id="name" name="name" placeholder="Digite seu nome completo" required>
                         </div>
                         <div class="form-group">
                             <label for="email">E-mail</label>
-                            <input type="email" id="email" name="email" required>
+                            <input type="email" id="email" name="email" placeholder="seuemail@exemplo.com" required>
                         </div>
                         <div class="form-group">
-                            <label for="phone">Telefone</label>
-                            <input type="tel" id="phone" name="phone" required>
+                            <label for="phone">Telefone / WhatsApp</label>
+                            <input type="tel" id="phone" name="phone" placeholder="(67) 99999-9999" required>
                         </div>
                         <div class="form-group">
-                            <label for="message">Mensagem</label>
-                            <textarea id="message" name="message" required></textarea>
+                            <label for="message">Como posso ajudar seu pet?</label>
+                            <textarea id="message" name="message" placeholder="Informe a espécie, idade e o motivo do atendimento..." required></textarea>
                         </div>
-                        <button type="submit" class="submit-btn">Enviar Mensagem</button>
+                        <button type="submit" class="submit-btn"><i class="fab fa-whatsapp"></i> Enviar via WhatsApp</button>
                     </form>
                 </div>
             </div>
@@ -267,11 +285,11 @@
         <div class="container">
             <div class="ebook-content">
                 <h2>E-book Gratuito</h2>
-                <h3>"Guia para pais de Pets de primeira viagem!"</h3>
-                <p>Baixe nosso e-book gratuito e aprenda tudo o que você precisa saber para cuidar do seu pet da melhor forma possível.</p>
-
-                <a href="https://drive.google.com/file/d/1lcy6IgL950UA1l54wT9R67NAgdRmJ6_a/view?usp=drive_link" class="cta-button" download>Baixar E-book</a>
-
+                <h3>"Guia para Pais de Pets de Primeira Viagem!"</h3>
+                <p>Baixe gratuitamente nosso guia prático com orientações essenciais sobre vacinação, alimentação, higiene e prevenção para cuidar do seu pet da melhor forma.</p>
+                <a href="https://drive.google.com/file/d/1lcy6IgL950UA1l54wT9R67NAgdRmJ6_a/view?usp=drive_link" target="_blank" rel="noopener noreferrer" class="cta-button">
+                    <i class="fas fa-book-open"></i> Baixar E-book Gratuito
+                </a>
             </div>
         </div>
     </section>
@@ -282,11 +300,12 @@
             <div class="footer-col">
                 <h3>Dr. James Andrade</h3>
                 <p>Médico Veterinário</p>
-                <p>CRMV/MS 6923</p>
+                <p><strong>CRMV/MS 6923</strong></p>
+                <p>Atendimento Veterinário Domiciliar em Campo Grande - MS.</p>
                 <div class="social-links">
-                    <a href="https://www.facebook.com/james.andrade.41251/" class="social-icon"><i class="fab fa-facebook-f"></i></a>
-                    <a href="https://www.instagram.com/james.medvet?igsh=YzljYTk1ODg3Zg%3D%3D" class="social-icon"><i class="fab fa-instagram"></i></a>
-                    <a href="https://wa.me/67999434907" class="social-icon"><i class="fab fa-whatsapp"></i></a>
+                    <a href="https://www.facebook.com/james.andrade.41251/" target="_blank" rel="noopener noreferrer" class="social-icon" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                    <a href="https://www.instagram.com/james.medvet?igsh=YzljYTk1ODg3Zg%3D%3D" target="_blank" rel="noopener noreferrer" class="social-icon" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                    <a href="https://wa.me/5567999434907" target="_blank" rel="noopener noreferrer" class="social-icon" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
                 </div>
             </div>
             <div class="footer-col">
@@ -296,38 +315,40 @@
                     <li><a href="graduacao.html">Graduação</a></li>
                     <li><a href="servicos.html">Serviços</a></li>
                     <li><a href="cuidados.html">Cuidados</a></li>
+                    <li><a href="#ebook">E-book Grátis</a></li>
                 </ul>
             </div>
             <div class="footer-col">
                 <h3>Serviços</h3>
                 <ul>
-                    <li><a href="servicos.html">Consulta</a></li>
-                    <li><a href="servicos.html">Vacinação</a></li>
-                    <li><a href="servicos.html">Tratamento</a></li>
-                    <li><a href="servicos.html">Exames</a></li>
+                    <li><a href="servicos.html#consulta">Consulta Domiciliar</a></li>
+                    <li><a href="servicos.html#vacinacao">Vacinação em Casa</a></li>
+                    <li><a href="servicos.html#tratamento">Tratamento e Acompanhamento</a></li>
+                    <li><a href="servicos.html#exames">Exames Laboratoriais</a></li>
                 </ul>
             </div>
             <div class="footer-col">
                 <h3>Contato</h3>
-                <p><i class="fas fa-phone"></i> (67) 99943-4907</p>
-                <p><i class="fas fa-envelope"></i> jamesbarbosaandrade@gmail.com</p>
+                <p><i class="fas fa-phone"></i> <a href="tel:+5567999434907">(67) 99943-4907</a></p>
+                <p><i class="fas fa-envelope"></i> <a href="mailto:jamesbarbosaandrade@gmail.com">jamesbarbosaandrade@gmail.com</a></p>
                 <p><i class="fas fa-map-marker-alt"></i> Campo Grande - MS</p>
             </div>
         </div>
         <div class="copyright">
-            <p>&copy; 2025 Dr. James Andrade. Todos os direitos reservados.</p>
+            <p>&copy; 2026 Dr. James Andrade — CRMV/MS 6923. Todos os direitos reservados.</p>
         </div>
     </footer>
 
     <!-- Botão Voltar ao Topo -->
-    <a href="#" id="scroll-top" class="scroll-top">
+    <a href="#" id="scroll-top" class="scroll-top" aria-label="Voltar ao topo">
         <i class="fas fa-arrow-up"></i>
     </a>
 
-    <script src="js/main.js"></script>
     <!-- WhatsApp flutuante -->
-    <a href="https://wa.me/5567999434907?text=Ol%C3%A1%2C%20gostaria%20de%20mais%20informa%C3%A7%C3%B5es" class="whatsapp-float" target="_blank" rel="noopener noreferrer" aria-label="Enviar mensagem via WhatsApp">
+    <a href="https://wa.me/5567999434907?text=Ol%C3%A1%20Dr.%20James!%20Gostaria%20de%20mais%20informa%C3%A7%C3%B5es." class="whatsapp-float" target="_blank" rel="noopener noreferrer" aria-label="Enviar mensagem via WhatsApp">
         <i class="fab fa-whatsapp" aria-hidden="true"></i>
     </a>
+
+    <script src="js/main.js"></script>
 </body>
 </html>
