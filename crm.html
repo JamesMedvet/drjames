@@ -6,66 +6,10 @@
     <title>CRM Veterinário - Atendimento | Dr. James Barbosa Andrade</title>
     <link rel="stylesheet" href="css/app.css">
     <link rel="manifest" href="manifest.json">
-    <style>
-        .brand-wrap {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
-        .brand-logo-gif-wrap {
-            width: 64px;
-            height: 64px;
-            flex-shrink: 0;
-            border-radius: 14px;
-            overflow: hidden;
-            background: #e6f7fa;
-            box-shadow: 0 2px 8px rgba(15, 118, 110, 0.22);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .brand-logo-gif {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-        }
-        .brand-info h1 {
-            margin: 0 0 2px 0;
-            line-height: 1.2;
-        }
-        .brand-info .subtitle {
-            display: block;
-            line-height: 1.35;
-        }
-        .brand-info .contact-bar {
-            display: block;
-            font-size: 0.78rem;
-            opacity: 0.92;
-            margin-top: 2px;
-        }
-        .btn-receita {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: #0f766e;
-            color: #ffffff;
-            border: none;
-            border-radius: 8px;
-            padding: 9px 14px;
-            font-size: 0.92rem;
-            font-weight: 600;
-            cursor: pointer;
-        }
-        .btn-receita:hover {
-            background: #115e59;
-        }
-    </style>
 </head>
-<body data-veterinario="Dr. James Barbosa Andrade" data-crmv="CRMV-MS 6923" data-especialidade="Pós-graduação em Clínica e Cirurgia de Pequenos Animais" data-modalidade="Atendimento Domiciliar" data-telefone="(67) 99943-4907" data-email="jamesbarbosaandrade@gmail.com">
+<body>
     <header class="app-header">
         <div class="brand-wrap">
-            <!-- Logo animado GIF (salve o seu arquivo 1000835224.gif em assets/logo-animado.gif) -->
             <div class="brand-logo-gif-wrap">
                 <img
                     src="assets/logo-animado.gif"
@@ -80,7 +24,12 @@
                 <small class="contact-bar">Tel./WhatsApp: (67) 99943-4907 • E-mail: jamesbarbosaandrade@gmail.com</small>
             </div>
         </div>
-        <a href="admin/index.html" class="btn-admin">Painel de Gestão</a>
+        <div class="header-actions">
+            <span id="status-conexao" class="status-pill">Online • Base Local Ativa</span>
+            <button type="button" id="btn-instalar-pwa" class="btn-install hidden">Instalar App</button>
+            <button type="button" id="btn-lock-app" class="btn-lock">Bloquear PIN</button>
+            <a href="admin/index.html" class="btn-admin">Painel de Gestão</a>
+        </div>
     </header>
 
     <main id="app" class="container">
@@ -99,8 +48,10 @@
             <article class="card" aria-label="Ficha do atendimento">
                 <div class="card-header-row">
                     <h2 id="titulo-form-atendimento">Novo Atendimento</h2>
-                    <span id="badge-edicao" class="badge hidden">Editando</span>
+                    <span id="badge-edicao" class="badge editing hidden">Editando</span>
                 </div>
+
+                <div id="alerta-validacao-receita" class="alerta-validacao hidden"></div>
 
                 <form id="form-atendimento">
                     <input type="hidden" id="atendimento-id" name="id">
@@ -116,6 +67,11 @@
                         </div>
                     </div>
 
+                    <div class="form-group">
+                        <label for="endereco-atendimento">Endereço do Atendimento Domiciliar</label>
+                        <input type="text" id="endereco-atendimento" name="endereco" placeholder="Rua, número, bairro — Campo Grande/MS">
+                    </div>
+
                     <div class="form-row-3">
                         <div class="form-group">
                             <label for="nome-pet">Nome do Animal *</label>
@@ -124,6 +80,7 @@
                         <div class="form-group">
                             <label for="especie-pet">Espécie *</label>
                             <select id="especie-pet" name="especie" required>
+                                <option value="">Selecione...</option>
                                 <option value="Canina">Canina (Cão)</option>
                                 <option value="Felina">Felina (Gato)</option>
                                 <option value="Ave">Ave</option>
@@ -140,8 +97,8 @@
 
                     <div class="form-row-3">
                         <div class="form-group">
-                            <label for="peso-pet">Peso (kg)</label>
-                            <input type="number" id="peso-pet" name="peso" step="0.01" min="0" placeholder="Ex: 12.50">
+                            <label for="peso-pet">Peso (kg) *</label>
+                            <input type="number" id="peso-pet" name="peso" step="0.01" min="0.01" placeholder="Ex: 12.50">
                         </div>
                         <div class="form-group">
                             <label for="tipo-atendimento">Tipo de Atendimento</label>
@@ -153,20 +110,75 @@
                                 <option value="Urgência">Urgência</option>
                             </select>
                         </div>
-                        <div class="form-group">
-                            <label for="data-atendimento">Data</label>
-                            <input type="date" id="data-atendimento" name="data">
+                        <div class="form-row" style="gap:8px;margin-bottom:12px;">
+                            <div>
+                                <label for="data-atendimento">Data</label>
+                                <input type="date" id="data-atendimento" name="data">
+                            </div>
+                            <div>
+                                <label for="hora-atendimento">Horário</label>
+                                <input type="time" id="hora-atendimento" name="hora">
+                            </div>
                         </div>
                     </div>
 
-                    <div class="form-group">
-                        <label for="queixa-conduta">Anamnese, Exame Físico e Conduta</label>
-                        <textarea
-                            id="queixa-conduta"
-                            name="conduta"
-                            rows="5"
-                            placeholder="Queixa principal, parâmetros clínicos, cálculo de dose pelo peso, prescrição e orientações..."
-                        ></textarea>
+                    <!-- Prontuário Clínico Estruturado -->
+                    <div class="clinical-box">
+                        <div class="clinical-box-title">Prontuário Clínico Estruturado</div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="anamnese-clinica">Anamnese / Queixa Principal</label>
+                                <textarea id="anamnese-clinica" name="anamnese" rows="2" placeholder="Início dos sintomas, alimentação, histórico..."></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="exame-fisico">Exame Físico / Parâmetros</label>
+                                <textarea id="exame-fisico" name="exameFisico" rows="2" placeholder="Temp., FC, FR, mucosas, TPC, palpação..."></textarea>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="diagnostico-clinico">Suspeita / Diagnóstico</label>
+                                <input type="text" id="diagnostico-clinico" name="diagnostico" placeholder="Diagnóstico presuntivo ou definitivo">
+                            </div>
+                            <div class="form-group">
+                                <label for="obs-internas">Observações Internas (não sai na receita)</label>
+                                <input type="text" id="obs-internas" name="obsInternas" placeholder="Notas privadas do atendimento">
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="prescricao-medica">Prescrição Médica / Orientações (sai na Receita) *</label>
+                            <textarea
+                                id="prescricao-medica"
+                                name="prescricao"
+                                rows="4"
+                                placeholder="Medicamentos, doses calculadas pelo peso, frequência, duração e orientações ao tutor..."
+                            ></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Controle de Vacinas e Reforços -->
+                    <div class="vaccine-box">
+                        <div class="clinical-box-title">Controle de Vacinas e Reforços (Opcional)</div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="vacina-nome">Vacina Aplicada</label>
+                                <input type="text" id="vacina-nome" name="vacinaNome" placeholder="Ex: V10, Antirrábica, V8">
+                            </div>
+                            <div class="form-group">
+                                <label for="vacina-lote">Lote / Fabricante</label>
+                                <input type="text" id="vacina-lote" name="vacinaLote" placeholder="Ex: LT-2026-09">
+                            </div>
+                        </div>
+                        <div class="form-row" style="margin-bottom:0;">
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label for="vacina-validade">Validade do Lote</label>
+                                <input type="date" id="vacina-validade" name="vacinaValidade">
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label for="vacina-reforco">Próximo Reforço</label>
+                                <input type="date" id="vacina-reforco" name="vacinaReforco">
+                            </div>
+                        </div>
                     </div>
 
                     <div class="form-row">
@@ -175,10 +187,11 @@
                             <input type="number" id="valor-atendimento" name="valor" step="0.01" min="0" placeholder="0,00">
                         </div>
                         <div class="form-group">
-                            <label for="status-pagamento">Status do Pagamento</label>
-                            <select id="status-pagamento" name="statusPagamento">
-                                <option value="Pago">Pago</option>
+                            <label for="status-pagamento">Status do Pagamento *</label>
+                            <select id="status-pagamento" name="statusPagamento" required>
+                                <option value="">Selecione...</option>
                                 <option value="Pendente">Pendente</option>
+                                <option value="Pago">Pago</option>
                             </select>
                         </div>
                     </div>
@@ -191,162 +204,48 @@
                 </form>
             </article>
 
-            <aside class="card" aria-label="Histórico recente">
-                <div class="card-header-row">
-                    <h2>Atendimentos Recentes</h2>
-                    <span id="contador-recentes" class="badge">0</span>
-                </div>
-                <div id="lista-atendimentos" class="lista-cards">
-                    <p class="muted">Nenhum atendimento registrado ainda.</p>
-                </div>
-            </aside>
+            <div class="side-column">
+                <aside class="card" aria-label="Agenda domiciliar">
+                    <div class="card-header-row">
+                        <h2>Agenda Domiciliar</h2>
+                    </div>
+                    <div id="lista-agenda-domiciliar" class="lista-cards" style="max-height:220px;">
+                        <p class="muted">Nenhum horário domiciliar registrado ainda.</p>
+                    </div>
+                </aside>
+
+                <aside class="card" aria-label="Reforços de vacinas">
+                    <div class="card-header-row">
+                        <h2>Reforços de Vacinas</h2>
+                    </div>
+                    <div id="lista-reforcos-vacinas" class="lista-cards" style="max-height:220px;">
+                        <p class="muted">Nenhuma vacina com reforço agendado.</p>
+                    </div>
+                </aside>
+
+                <aside class="card" aria-label="Histórico recente">
+                    <div class="card-header-row">
+                        <h2>Atendimentos Recentes</h2>
+                        <span id="contador-recentes" class="badge">0</span>
+                    </div>
+                    <div id="lista-atendimentos" class="lista-cards">
+                        <p class="muted">Nenhum atendimento registrado ainda.</p>
+                    </div>
+                </aside>
+            </div>
         </section>
     </main>
 
-    <!-- Scripts dos módulos -->
     <script src="js/util.js"></script>
     <script src="js/store.js"></script>
     <script src="js/auth.js"></script>
     <script src="js/financeiro.js"></script>
     <script src="js/ui.js"></script>
     <script>
-        const DADOS_VET = {
-            nome: 'Dr. James Barbosa Andrade',
-            titulo: 'Médico Veterinário',
-            crmv: 'CRMV-MS 6923',
-            especialidade: 'Pós-graduação em Clínica e Cirurgia de Pequenos Animais',
-            modalidade: 'Atendimento Domiciliar',
-            telefone: '(67) 99943-4907',
-            email: 'jamesbarbosaandrade@gmail.com',
-            logoSrc: 'assets/logo-animado.gif'
-        };
-
-        // Garante que qualquer gerador de receita global ou evento de impressão inclua CRMV e telefone
-        window.VET_PERFIL = DADOS_VET;
-
-        function escaparHtml(texto) {
-            return String(texto || '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
-        }
-
-        function gerarJanelaReceita() {
-            const tutor = document.getElementById('nome-tutor')?.value.trim() || '__________________________';
-            const telefoneTutor = document.getElementById('telefone-tutor')?.value.trim() || '__________________';
-            const pet = document.getElementById('nome-pet')?.value.trim() || '________________';
-            const especie = document.getElementById('especie-pet')?.value || '________________';
-            const raca = document.getElementById('raca-pet')?.value.trim() || '________________';
-            const peso = document.getElementById('peso-pet')?.value.trim() || '______';
-            const dataRaw = document.getElementById('data-atendimento')?.value || '';
-            const dataFormatada = dataRaw
-                ? dataRaw.split('-').reverse().join('/')
-                : new Date().toLocaleDateString('pt-BR');
-            const conduta = document.getElementById('queixa-conduta')?.value.trim() || '';
-
-            const htmlReceita = `<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="UTF-8">
-<title>Receituário Veterinário - ${escaparHtml(DADOS_VET.nome)} (${escaparHtml(DADOS_VET.crmv)})</title>
-<style>
-  @page { size: A4; margin: 16mm; }
-  body { font-family: 'Segoe UI', Calibri, Arial, sans-serif; color: #1f2937; max-width: 780px; margin: 0 auto; padding: 20px; }
-  .header { display: flex; align-items: center; gap: 16px; border-bottom: 2px solid #0f766e; padding-bottom: 12px; margin-bottom: 16px; }
-  .header img { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; }
-  .header-info { flex: 1; text-align: left; }
-  .header-info h1 { margin: 0; font-size: 20px; color: #0f766e; }
-  .header-info .reg { font-size: 13px; font-weight: 700; color: #111827; margin-top: 2px; }
-  .header-info .spec { font-size: 12px; font-style: italic; color: #4b5563; margin-top: 2px; }
-  .header-info .contato { font-size: 12px; font-weight: 600; color: #1f2937; margin-top: 4px; }
-  .titulo-doc { text-align: center; font-size: 16px; font-weight: 700; color: #0f766e; margin: 14px 0; letter-spacing: 0.5px; }
-  .box-dados { width: 100%; border-collapse: collapse; margin-bottom: 18px; background: #f8fafc; }
-  .box-dados td { border: 1px solid #cbd5e1; padding: 7px 10px; font-size: 12.5px; }
-  .prescricao-box { min-height: 320px; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px; background: #ffffff; white-space: pre-wrap; font-size: 13.5px; line-height: 1.6; }
-  .linhas-vazias { margin-top: 10px; }
-  .linha { border-bottom: 1px solid #e2e8f0; height: 26px; }
-  .rodape { margin-top: 28px; border-top: 1px solid #cbd5e1; padding-top: 12px; }
-  .data-row { font-size: 12.5px; margin-bottom: 34px; }
-  .assinatura { text-align: center; }
-  .assinatura .traco { width: 320px; border-top: 1px solid #1f2937; margin: 0 auto 6px auto; }
-  .assinatura .nome-vet { font-weight: 700; font-size: 13.5px; color: #0f766e; }
-  .assinatura .dados-vet { font-size: 12px; color: #374151; margin-top: 2px; }
-  .no-print { margin-bottom: 14px; text-align: right; }
-  .btn-imprimir { background: #0f766e; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; }
-  @media print { .no-print { display: none; } body { padding: 0; } }
-</style>
-</head>
-<body>
-  <div class="no-print">
-    <button class="btn-imprimir" onclick="window.print()">Imprimir / Salvar PDF</button>
-  </div>
-
-  <header class="header">
-    <img src="${escaparHtml(DADOS_VET.logoSrc)}" alt="Logo Dr. James Barbosa Andrade" onerror="this.style.display='none'">
-    <div class="header-info">
-      <h1>${escaparHtml(DADOS_VET.nome)}</h1>
-      <div class="reg">${escaparHtml(DADOS_VET.titulo)} — ${escaparHtml(DADOS_VET.crmv)}</div>
-      <div class="spec">${escaparHtml(DADOS_VET.especialidade)} • ${escaparHtml(DADOS_VET.modalidade)}</div>
-      <div class="contato">Telefone / WhatsApp: ${escaparHtml(DADOS_VET.telefone)} • E-mail: ${escaparHtml(DADOS_VET.email)}</div>
-    </div>
-  </header>
-
-  <div class="titulo-doc">RECEITUÁRIO VETERINÁRIO</div>
-
-  <table class="box-dados">
-    <tr>
-      <td><strong>Paciente:</strong> ${escaparHtml(pet)}</td>
-      <td><strong>Espécie:</strong> ${escaparHtml(especie)}</td>
-      <td><strong>Raça:</strong> ${escaparHtml(raca)}</td>
-    </tr>
-    <tr>
-      <td><strong>Peso:</strong> ${escaparHtml(peso)} kg</td>
-      <td><strong>Tutor(a):</strong> ${escaparHtml(tutor)}</td>
-      <td><strong>Tel. Tutor:</strong> ${escaparHtml(telefoneTutor)}</td>
-    </tr>
-  </table>
-
-  <div style="font-weight:700; color:#0f766e; margin-bottom:6px;">PRESCRIÇÃO E ORIENTAÇÕES:</div>
-  <div class="prescricao-box">${conduta ? escaparHtml(conduta) : '<div class="linhas-vazias"><div class="linha"></div><div class="linha"></div><div class="linha"></div><div class="linha"></div><div class="linha"></div><div class="linha"></div><div class="linha"></div><div class="linha"></div></div>'}</div>
-
-  <footer class="rodape">
-    <div class="data-row"><strong>Data:</strong> ${escaparHtml(dataFormatada)}</div>
-    <div class="assinatura">
-      <div class="traco"></div>
-      <div class="nome-vet">${escaparHtml(DADOS_VET.nome)}</div>
-      <div class="dados-vet">${escaparHtml(DADOS_VET.titulo)} — <strong>${escaparHtml(DADOS_VET.crmv)}</strong> • Tel.: <strong>${escaparHtml(DADOS_VET.telefone)}</strong></div>
-      <div class="dados-vet">${escaparHtml(DADOS_VET.especialidade)} • ${escaparHtml(DADOS_VET.modalidade)}</div>
-    </div>
-  </footer>
-</body>
-</html>`;
-
-            const win = window.open('', '_blank');
-            if (win) {
-                win.document.open();
-                win.document.write(htmlReceita);
-                win.document.close();
-            } else {
-                const blob = new Blob([htmlReceita], { type: 'text/html;charset=utf-8' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = 'receita_veterinaria.html';
-                a.click();
-                URL.revokeObjectURL(url);
-            }
-        }
-
         window.addEventListener('DOMContentLoaded', async () => {
-            await CrmStore.init();
-            if (window.CrmUi && typeof CrmUi.initAtendimento === 'function') {
-                CrmUi.initAtendimento();
-            }
-            const btnReceita = document.getElementById('btn-gerar-receita');
-            if (btnReceita) {
-                btnReceita.addEventListener('click', gerarJanelaReceita);
-            }
+            window.CrmAuth.initLock();
+            await window.CrmStore.init();
+            window.CrmUi.initAtendimento();
         });
     </script>
 </body>
