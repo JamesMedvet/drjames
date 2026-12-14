@@ -1,33 +1,29 @@
 window.CrmFinanceiro = {
-    calcularResumo(lista) {
-        const registros = Array.isArray(lista) ? lista : CrmStore.listarTodos();
+    resumoFinanceiro(atendimentos) {
+        const lista = Array.isArray(atendimentos) ? atendimentos : [];
         let totalRecebido = 0;
         let totalPendente = 0;
-        const tutoresUnicos = new Set();
-
-        for (const item of registros) {
-            const valor = Number(item.valor) || 0;
-            if (item.statusPagamento === 'Pago') {
-                totalRecebido += valor;
-            } else {
-                totalPendente += valor;
-            }
-            if (item.tutor) {
-                tutoresUnicos.add(item.tutor.trim().toLowerCase());
-            }
+        for (const a of lista) {
+            const val = Number(a.valor) || 0;
+            if (a.statusPagamento === 'Pago') totalRecebido += val;
+            else if (a.statusPagamento === 'Pendente') totalPendente += val;
         }
-
-        for (const cad of CrmStore.tutoresPets) {
-            if (cad.tutor) {
-                tutoresUnicos.add(cad.tutor.trim().toLowerCase());
-            }
-        }
-
         return {
-            totalAtendimentos: registros.length,
+            totalAtendimentos: lista.length,
             totalRecebido,
-            totalPendente,
-            totalTutores: tutoresUnicos.size
+            totalPendente
         };
+    },
+
+    gerarMensagemCobranca(item) {
+        const perfil = window.CrmUtil.VET_PERFIL;
+        const valorFmt = window.CrmUtil.formatarMoeda(item.valor || 0);
+        const dataFmt = window.CrmUtil.formatarDataBr(item.data) || '';
+        return [
+            `Olá ${item.tutor}, aqui é o *${perfil.nome}* (${perfil.crmv}).`,
+            `Referente ao atendimento domiciliar do(a) paciente *${item.pet}*${dataFmt ? ` em ${dataFmt}` : ''}.`,
+            `Valor pendente: *${valorFmt}*.`,
+            `Contato / WhatsApp: ${perfil.telefone}`
+        ].join('\n');
     }
 };

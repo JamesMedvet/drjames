@@ -1,19 +1,21 @@
 window.CrmUtil = {
-    gerarId(prefixo = 'reg') {
-        return `${prefixo}_` + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+    VET_PERFIL: {
+        nome: 'Dr. James Barbosa Andrade',
+        titulo: 'Médico Veterinário',
+        crmv: 'CRMV-MS 6923',
+        especialidade: 'Pós-graduação em Clínica e Cirurgia de Pequenos Animais',
+        modalidade: 'Atendimento Domiciliar',
+        telefone: '(67) 99943-4907',
+        email: 'jamesbarbosaandrade@gmail.com',
+        logoSrc: 'assets/logo-animado.gif'
     },
 
-    hojeISO() {
-        const agora = new Date();
-        const offset = agora.getTimezoneOffset() * 60000;
-        return new Date(agora.getTime() - offset).toISOString().split('T')[0];
-    },
-
-    formatarDataBR(dataISO) {
-        if (!dataISO) return '-';
-        const partes = dataISO.split('-');
-        if (partes.length !== 3) return dataISO;
-        return `${partes[2]}/${partes[1]}/${partes[0]}`;
+    escapeHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
     },
 
     formatarMoeda(valor) {
@@ -21,33 +23,39 @@ window.CrmUtil = {
         return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     },
 
-    formatarPeso(peso) {
-        if (peso === '' || peso === null || peso === undefined) return 'Peso não informado';
-        const num = Number(peso);
-        if (Number.isNaN(num)) return `${peso} kg`;
-        return `${num.toFixed(2).replace('.', ',')} kg`;
+    formatarDataBr(isoDate) {
+        if (!isoDate) return '';
+        const partes = String(isoDate).split('-');
+        if (partes.length === 3) return `${partes[2]}/${partes[1]}/${partes[0]}`;
+        return String(isoDate);
     },
 
-    limparTelefone(telefone) {
-        return String(telefone || '').replace(/\D/g, '');
+    hojeIso() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
     },
 
-    linkWhatsApp(telefone, texto = '') {
-        let nums = this.limparTelefone(telefone);
-        if (!nums) return '';
-        if (nums.length <= 11 && !nums.startsWith('55')) {
-            nums = '55' + nums;
+    normalizarTelefoneWhatsapp(tel) {
+        let digits = String(tel || '').replace(/\D/g, '');
+        if (!digits) return '';
+        if (digits.startsWith('0')) digits = digits.slice(1);
+        if (digits.length <= 11 && !digits.startsWith('55')) {
+            digits = '55' + digits;
         }
-        const query = texto ? `?text=${encodeURIComponent(texto)}` : '';
-        return `https://wa.me/${nums}${query}`;
+        return digits;
     },
 
-    escaparHtml(str) {
-        return String(str || '')
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#39;');
+    gerarLinkWhatsapp(telefone, mensagem) {
+        const phone = this.normalizarTelefoneWhatsapp(telefone);
+        const encoded = encodeURIComponent(mensagem || '');
+        return phone ? `https://wa.me/${phone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
+    },
+
+    gerarId(prefixo = 'id') {
+        return `${prefixo}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
     }
 };
+window.VET_PERFIL = window.CrmUtil.VET_PERFIL;
