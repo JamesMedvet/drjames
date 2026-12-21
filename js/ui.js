@@ -204,14 +204,22 @@ window.CrmUi = (() => {
             win.document.close();
         }
     }
+
     function preencherFormularioComAtendimento(a) {
         document.getElementById('atendimento-id').value = a.id || '';
         document.getElementById('nome-tutor').value = a.tutor || '';
         document.getElementById('telefone-tutor').value = a.telefone || '';
         document.getElementById('endereco-atendimento').value = a.endereco || '';
+        if (document.getElementById('bairro-atendimento')) document.getElementById('bairro-atendimento').value = a.bairro || '';
+        if (document.getElementById('cidade-uf-atendimento')) document.getElementById('cidade-uf-atendimento').value = a.cidadeUf || 'Campo Grande / MS';
+        if (document.getElementById('cep-atendimento')) document.getElementById('cep-atendimento').value = a.cep || '';
+        if (document.getElementById('local-atendimento-diferente')) document.getElementById('local-atendimento-diferente').value = a.localDiferente || '';
         document.getElementById('nome-pet').value = a.pet || '';
         document.getElementById('especie-pet').value = a.especie || '';
+        if (document.getElementById('sexo-pet')) document.getElementById('sexo-pet').value = a.sexo || '';
         document.getElementById('raca-pet').value = a.raca || '';
+        if (document.getElementById('pelagem-pet')) document.getElementById('pelagem-pet').value = a.pelagem || '';
+        if (document.getElementById('idade-pet')) document.getElementById('idade-pet').value = a.idade || '';
         document.getElementById('peso-pet').value = a.peso ?? '';
         document.getElementById('tipo-atendimento').value = a.tipo || 'Atendimento em domicílio';
         document.getElementById('data-atendimento').value = a.data || window.CrmUtil.hojeIso();
@@ -219,6 +227,7 @@ window.CrmUi = (() => {
         document.getElementById('anamnese-clinica').value = a.anamnese || '';
         document.getElementById('exame-fisico').value = a.exameFisico || '';
         document.getElementById('diagnostico-clinico').value = a.diagnostico || '';
+        if (document.getElementById('validade-retorno-receita')) document.getElementById('validade-retorno-receita').value = a.validadeRetorno || '';
         document.getElementById('prescricao-medica').value = a.prescricao || a.conduta || '';
         document.getElementById('obs-internas').value = a.obsInternas || '';
         document.getElementById('valor-atendimento').value = a.valor ?? '';
@@ -239,8 +248,9 @@ window.CrmUi = (() => {
         document.getElementById('form-atendimento')?.reset();
         document.getElementById('atendimento-id').value = '';
         document.getElementById('data-atendimento').value = window.CrmUtil.hojeIso();
-        // Safe defaults: empty selection for species and payment status
+        if (document.getElementById('cidade-uf-atendimento')) document.getElementById('cidade-uf-atendimento').value = 'Campo Grande / MS';
         document.getElementById('especie-pet').value = '';
+        if (document.getElementById('sexo-pet')) document.getElementById('sexo-pet').value = '';
         document.getElementById('status-pagamento').value = '';
         document.getElementById('tipo-atendimento').value = 'Atendimento em domicílio';
         document.getElementById('titulo-form-atendimento').textContent = 'Novo Atendimento';
@@ -417,6 +427,9 @@ window.CrmUi = (() => {
                         document.getElementById('nome-tutor').value = cli.nome || '';
                         document.getElementById('telefone-tutor').value = cli.telefone || '';
                         document.getElementById('endereco-atendimento').value = cli.endereco || '';
+                        if (document.getElementById('bairro-atendimento')) document.getElementById('bairro-atendimento').value = cli.bairro || '';
+                        if (document.getElementById('cidade-uf-atendimento')) document.getElementById('cidade-uf-atendimento').value = cli.cidadeUf || 'Campo Grande / MS';
+                        if (document.getElementById('cep-atendimento')) document.getElementById('cep-atendimento').value = cli.cep || '';
                         resEl.innerHTML = '';
                         input.value = '';
                     }
@@ -506,9 +519,16 @@ window.CrmUi = (() => {
                 tutor: document.getElementById('nome-tutor').value,
                 telefone: document.getElementById('telefone-tutor').value,
                 endereco: document.getElementById('endereco-atendimento').value,
+                bairro: document.getElementById('bairro-atendimento')?.value.trim() || '',
+                cidadeUf: document.getElementById('cidade-uf-atendimento')?.value.trim() || 'Campo Grande / MS',
+                cep: document.getElementById('cep-atendimento')?.value.trim() || '',
+                localDiferente: document.getElementById('local-atendimento-diferente')?.value.trim() || '',
                 pet: document.getElementById('nome-pet').value,
                 especie,
+                sexo: document.getElementById('sexo-pet')?.value.trim() || '',
                 raca: document.getElementById('raca-pet').value,
+                pelagem: document.getElementById('pelagem-pet')?.value.trim() || '',
+                idade: document.getElementById('idade-pet')?.value.trim() || '',
                 peso: document.getElementById('peso-pet').value,
                 tipo: document.getElementById('tipo-atendimento').value,
                 data: document.getElementById('data-atendimento').value,
@@ -516,6 +536,7 @@ window.CrmUi = (() => {
                 anamnese: document.getElementById('anamnese-clinica').value,
                 exameFisico: document.getElementById('exame-fisico').value,
                 diagnostico: document.getElementById('diagnostico-clinico').value,
+                validadeRetorno: document.getElementById('validade-retorno-receita')?.value.trim() || '',
                 prescricao: document.getElementById('prescricao-medica').value,
                 obsInternas: document.getElementById('obs-internas').value,
                 valor: document.getElementById('valor-atendimento').value,
@@ -624,7 +645,7 @@ window.CrmUi = (() => {
         });
 
         document.getElementById('btn-export-csv')?.addEventListener('click', () => {
-            const blob = new Blob(['﻿' + window.CrmStore.exportarAtendimentosCsv()], { type: 'text/csv;charset=utf-8;' });
+            const blob = new Blob(['\ufeff' + window.CrmStore.exportarAtendimentosCsv()], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
