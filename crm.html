@@ -67,9 +67,30 @@
                         </div>
                     </div>
 
-                    <div class="form-group">
-                        <label for="endereco-atendimento">Endereço do Atendimento Domiciliar</label>
-                        <input type="text" id="endereco-atendimento" name="endereco" placeholder="Rua, número, bairro — Campo Grande/MS">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="endereco-atendimento">Endereço (Rua, número e complemento)</label>
+                            <input type="text" id="endereco-atendimento" name="endereco" placeholder="Rua, número, complemento">
+                        </div>
+                        <div class="form-group">
+                            <label for="bairro-atendimento">Bairro</label>
+                            <input type="text" id="bairro-atendimento" name="bairro" placeholder="Ex: Tijuca, Centro">
+                        </div>
+                    </div>
+
+                    <div class="form-row-3">
+                        <div class="form-group">
+                            <label for="cidade-uf-atendimento">Cidade / UF</label>
+                            <input type="text" id="cidade-uf-atendimento" name="cidadeUf" value="Campo Grande / MS" placeholder="Campo Grande / MS">
+                        </div>
+                        <div class="form-group">
+                            <label for="cep-atendimento">CEP</label>
+                            <input type="text" id="cep-atendimento" name="cep" placeholder="79000-000">
+                        </div>
+                        <div class="form-group">
+                            <label for="local-atendimento-diferente">Local do atendimento (se diferente)</label>
+                            <input type="text" id="local-atendimento-diferente" name="localDiferente" placeholder="Opcional">
+                        </div>
                     </div>
 
                     <div class="form-row-3">
@@ -90,8 +111,29 @@
                             </select>
                         </div>
                         <div class="form-group">
+                            <label for="sexo-pet">Sexo</label>
+                            <select id="sexo-pet" name="sexo">
+                                <option value="">Selecione...</option>
+                                <option value="Macho">Macho</option>
+                                <option value="Fêmea">Fêmea</option>
+                                <option value="Macho castrado">Macho castrado</option>
+                                <option value="Fêmea castrada">Fêmea castrada</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row-3">
+                        <div class="form-group">
                             <label for="raca-pet">Raça</label>
                             <input type="text" id="raca-pet" name="raca" placeholder="Ex: SRD, Shih-tzu, Siamês">
+                        </div>
+                        <div class="form-group">
+                            <label for="pelagem-pet">Pelagem</label>
+                            <input type="text" id="pelagem-pet" name="pelagem" placeholder="Ex: Caramelo, Preto e branco">
+                        </div>
+                        <div class="form-group">
+                            <label for="idade-pet">Idade</label>
+                            <input type="text" id="idade-pet" name="idade" placeholder="Ex: 3 anos, 6 meses">
                         </div>
                     </div>
 
@@ -145,7 +187,13 @@
                                 <input type="text" id="obs-internas" name="obsInternas" placeholder="Notas privadas do atendimento">
                             </div>
                         </div>
-                        <div class="form-group" style="margin-bottom:0;">
+                        <div class="form-row">
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label for="validade-retorno-receita">Validade / Retorno (receita)</label>
+                                <input type="text" id="validade-retorno-receita" name="validadeRetorno" placeholder="Ex: 30 dias ou 20/01/2027">
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;margin-top:10px;">
                             <label for="prescricao-medica">Prescrição Médica / Orientações (sai na Receita) *</label>
                             <textarea
                                 id="prescricao-medica"
