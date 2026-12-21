@@ -33,24 +33,44 @@ window.CrmUi = (() => {
         if (!validarReceita()) return;
 
         const u = window.CrmUtil;
-        const vet = u.VET_PERFIL;
+        const vet = u.VET_PERFIL || {};
+        const nomeVet = vet.nome || 'Dr. James Barbosa Andrade';
+        const tituloVet = vet.titulo || 'Médico Veterinário';
+        const crmv = vet.crmv || 'CRMV-MS 6923';
+        const especialidade = vet.especialidade || 'Pós-graduação em Clínica e Cirurgia de Pequenos Animais';
+        const modalidade = vet.modalidade || 'Atendimento Domiciliar';
+        const telefoneVet = vet.telefone || '(67) 99943-4907';
+        const emailVet = vet.email || 'jamesbarbosaandrade@gmail.com';
+        const logoSrc = vet.logoSrc || 'assets/logo-animado.gif';
+
         const tutor = document.getElementById('nome-tutor').value.trim();
-        const telTutor = document.getElementById('telefone-tutor')?.value.trim() || 'Não informado';
+        const telTutor = document.getElementById('telefone-tutor')?.value.trim() || '';
+        const endereco = document.getElementById('endereco-atendimento')?.value.trim() || '';
+        const bairro = document.getElementById('bairro-atendimento')?.value.trim() || '';
+        const cidadeUf = document.getElementById('cidade-uf-atendimento')?.value.trim() || 'Campo Grande / MS';
+        const cep = document.getElementById('cep-atendimento')?.value.trim() || '';
+        const localDiferente = document.getElementById('local-atendimento-diferente')?.value.trim() || '';
+
         const pet = document.getElementById('nome-pet').value.trim();
         const especie = document.getElementById('especie-pet').value.trim();
-        const raca = document.getElementById('raca-pet')?.value.trim() || 'Não informada';
+        const sexo = document.getElementById('sexo-pet')?.value.trim() || '';
         const peso = document.getElementById('peso-pet').value.trim();
-        const endereco = document.getElementById('endereco-atendimento')?.value.trim() || '';
+        const raca = document.getElementById('raca-pet')?.value.trim() || '';
+        const pelagem = document.getElementById('pelagem-pet')?.value.trim() || '';
+        const idade = document.getElementById('idade-pet')?.value.trim() || '';
+
         const dataRaw = document.getElementById('data-atendimento')?.value || u.hojeIso();
         const dataFmt = u.formatarDataBr(dataRaw);
+        const validadeRetorno = document.getElementById('validade-retorno-receita')?.value.trim() || '';
         const prescricao = document.getElementById('prescricao-medica').value.trim();
+
         const vacNome = document.getElementById('vacina-nome')?.value.trim() || '';
         const vacLote = document.getElementById('vacina-lote')?.value.trim() || '';
         const vacValidade = document.getElementById('vacina-validade')?.value || '';
         const vacReforco = document.getElementById('vacina-reforco')?.value || '';
 
         const blocoVacina = vacNome ? `
-            <div style="margin-top:14px; padding:10px 12px; background:#f0fdfa; border:1px solid #99f6e4; border-radius:8px; font-size:12.5px;">
+            <div class="vacina-box">
                 <strong>Registro de Vacinação:</strong> ${u.escapeHtml(vacNome)}
                 ${vacLote ? ` • <strong>Lote:</strong> ${u.escapeHtml(vacLote)}` : ''}
                 ${vacValidade ? ` • <strong>Validade:</strong> ${u.escapeHtml(u.formatarDataBr(vacValidade))}` : ''}
@@ -62,66 +82,118 @@ window.CrmUi = (() => {
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<title>Receituário Veterinário - ${u.escapeHtml(vet.nome)} (${u.escapeHtml(vet.crmv)})</title>
+<title>Receituário Veterinário - ${u.escapeHtml(nomeVet)} (${u.escapeHtml(crmv)})</title>
 <style>
-  @page { size: A4; margin: 16mm; }
-  body { font-family: 'Segoe UI', Calibri, Arial, sans-serif; color: #1f2937; max-width: 780px; margin: 0 auto; padding: 18px; }
-  .header { display: flex; align-items: center; gap: 16px; border-bottom: 2px solid #0f766e; padding-bottom: 12px; margin-bottom: 14px; }
-  .header img { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; }
-  .header h1 { margin: 0; font-size: 20px; color: #0f766e; }
-  .header .reg { font-size: 13px; font-weight: 700; color: #111827; margin-top: 2px; }
-  .header .spec { font-size: 12px; font-style: italic; color: #4b5563; margin-top: 2px; }
-  .header .contato { font-size: 12px; font-weight: 600; color: #111827; margin-top: 4px; }
-  .titulo-doc { text-align: center; font-size: 16px; font-weight: 700; color: #0f766e; margin: 12px 0; }
-  .box-dados { width: 100%; border-collapse: collapse; margin-bottom: 16px; background: #f8fafc; }
-  .box-dados td { border: 1px solid #cbd5e1; padding: 7px 10px; font-size: 12.5px; }
-  .rx-box { min-height: 290px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px; white-space: pre-wrap; font-size: 13.5px; line-height: 1.6; }
-  .rodape { margin-top: 26px; border-top: 1px solid #cbd5e1; padding-top: 12px; }
-  .assinatura { text-align: center; margin-top: 28px; }
+  @page { size: A4 portrait; margin: 12mm; }
+  * { box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Calibri, Arial, sans-serif; color: #1f2937; margin: 0; padding: 0; background: #f3f4f6; }
+  .page { width: 100%; max-width: 210mm; min-height: 270mm; margin: 0 auto; padding: 16px 20px; background: #fff; display: flex; flex-direction: column; justify-content: space-between; }
+  .header { display: flex; align-items: center; justify-content: space-between; gap: 14px; border-bottom: 2px solid #0f766e; padding-bottom: 12px; margin-bottom: 14px; }
+  .header-left { display: flex; align-items: center; gap: 14px; }
+  .header img { width: 66px; height: 66px; border-radius: 10px; object-fit: cover; }
+  .header h1 { margin: 0; font-size: 19px; color: #0f766e; }
+  .header .reg { font-size: 12.5px; font-weight: 700; color: #111827; margin-top: 2px; }
+  .header .spec { font-size: 11.5px; font-style: italic; color: #4b5563; margin-top: 2px; }
+  .header .contato { font-size: 11.5px; font-weight: 600; color: #111827; margin-top: 4px; }
+  .titulo-doc { text-align: right; font-size: 14.5px; font-weight: 700; color: #0f766e; letter-spacing: 0.4px; white-space: nowrap; }
+  .section { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
+  .section-title { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #0f766e; letter-spacing: 0.4px; margin: 0 0 8px 0; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; }
+  .grid { display: grid; gap: 8px 12px; }
+  .cols-4 { grid-template-columns: 2fr 1fr 0.8fr 0.8fr; }
+  .cols-3 { grid-template-columns: 1.2fr 1fr 0.8fr; }
+  .cols-2 { grid-template-columns: 1.6fr 1fr; }
+  .cols-addr { grid-template-columns: 1.8fr 1fr 1fr 0.7fr; }
+  .field label { display: block; font-size: 9px; font-weight: 700; text-transform: uppercase; color: #64748b; margin-bottom: 2px; }
+  .field .value { font-size: 12.5px; font-weight: 500; min-height: 18px; border-bottom: 1px dotted #cbd5e1; padding-bottom: 2px; color: #0f172a; }
+  .prescricao-box { flex: 1; display: flex; flex-direction: column; min-height: 330px; }
+  .prescricao-meta { display: flex; gap: 16px; margin-bottom: 10px; }
+  .prescricao-meta .field { width: 190px; }
+  .rx-box { flex: 1; white-space: pre-wrap; font-size: 13.5px; line-height: 1.6; padding: 6px 4px; color: #0f172a; }
+  .vacina-box { margin-top: 12px; padding: 10px 12px; background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 8px; font-size: 12px; }
+  .rodape { margin-top: 20px; border-top: 1px solid #cbd5e1; padding-top: 10px; text-align: center; }
+  .assinatura { text-align: center; margin: 24px auto 10px auto; }
   .assinatura .traco { width: 320px; border-top: 1px solid #1f2937; margin: 0 auto 6px auto; }
-  .no-print { text-align: right; margin-bottom: 12px; }
-  @media print { .no-print { display: none; } body { padding: 0; } }
+  .legal-note { font-size: 10px; color: #64748b; line-height: 1.4; }
+  .no-print { text-align: right; padding: 10px 14px; background: #fff; border-bottom: 1px solid #e2e8f0; margin-bottom: 12px; }
+  @media print { body { background: #fff; } .no-print { display: none; } .page { padding: 0; max-width: 100%; min-height: 270mm; } }
 </style>
 </head>
 <body>
   <div class="no-print">
     <button onclick="window.print()" style="background:#0f766e;color:#fff;border:none;padding:8px 14px;border-radius:6px;cursor:pointer;font-weight:600;">Imprimir / Salvar PDF</button>
   </div>
-  <header class="header">
-    <img src="${u.escapeHtml(vet.logoSrc)}" alt="Logo" onerror="this.style.display='none'">
+  <div class="page">
     <div>
-      <h1>${u.escapeHtml(vet.nome)}</h1>
-      <div class="reg">${u.escapeHtml(vet.titulo)} — ${u.escapeHtml(vet.crmv)}</div>
-      <div class="spec">${u.escapeHtml(vet.especialidade)} • ${u.escapeHtml(vet.modalidade)}</div>
-      <div class="contato">Tel./WhatsApp: ${u.escapeHtml(vet.telefone)} • E-mail: ${u.escapeHtml(vet.email)}</div>
+      <header class="header">
+        <div class="header-left">
+          <img src="${u.escapeHtml(logoSrc)}" alt="Logo" onerror="this.style.display='none'">
+          <div>
+            <h1>${u.escapeHtml(nomeVet)}</h1>
+            <div class="reg">${u.escapeHtml(tituloVet)} — ${u.escapeHtml(crmv)}</div>
+            <div class="spec">${u.escapeHtml(especialidade)} • ${u.escapeHtml(modalidade)}</div>
+            <div class="contato">Tel./WhatsApp: ${u.escapeHtml(telefoneVet)} • E-mail: ${u.escapeHtml(emailVet)}</div>
+          </div>
+        </div>
+        <div class="titulo-doc">RECEITUÁRIO<br>VETERINÁRIO</div>
+      </header>
+
+      <section class="section">
+        <h3 class="section-title">Paciente</h3>
+        <div class="grid cols-4" style="margin-bottom: 8px;">
+          <div class="field"><label>Nome / Identificação</label><div class="value">${u.escapeHtml(pet)}</div></div>
+          <div class="field"><label>Espécie</label><div class="value">${u.escapeHtml(especie)}</div></div>
+          <div class="field"><label>Sexo</label><div class="value">${u.escapeHtml(sexo)}</div></div>
+          <div class="field"><label>Peso (kg)</label><div class="value">${u.escapeHtml(peso)} kg</div></div>
+        </div>
+        <div class="grid cols-3">
+          <div class="field"><label>Raça</label><div class="value">${u.escapeHtml(raca)}</div></div>
+          <div class="field"><label>Pelagem</label><div class="value">${u.escapeHtml(pelagem)}</div></div>
+          <div class="field"><label>Idade</label><div class="value">${u.escapeHtml(idade)}</div></div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h3 class="section-title">Tutor(a) responsável</h3>
+        <div class="grid cols-2" style="margin-bottom: 8px;">
+          <div class="field"><label>Nome completo</label><div class="value">${u.escapeHtml(tutor)}</div></div>
+          <div class="field"><label>Telefone / WhatsApp</label><div class="value">${u.escapeHtml(telTutor)}</div></div>
+        </div>
+        <div class="grid cols-addr" style="margin-bottom: 8px;">
+          <div class="field"><label>Endereço (Rua, número e complemento)</label><div class="value">${u.escapeHtml(endereco)}</div></div>
+          <div class="field"><label>Bairro</label><div class="value">${u.escapeHtml(bairro)}</div></div>
+          <div class="field"><label>Cidade / UF</label><div class="value">${u.escapeHtml(cidadeUf)}</div></div>
+          <div class="field"><label>CEP</label><div class="value">${u.escapeHtml(cep)}</div></div>
+        </div>
+        <div class="field">
+          <label>Local do atendimento (se diferente)</label>
+          <div class="value">${u.escapeHtml(localDiferente)}</div>
+        </div>
+      </section>
+
+      <section class="section prescricao-box">
+        <h3 class="section-title">Prescrição</h3>
+        <div class="prescricao-meta">
+          <div class="field"><label>Data</label><div class="value">${u.escapeHtml(dataFmt)}</div></div>
+          <div class="field"><label>Validade / Retorno</label><div class="value">${u.escapeHtml(validadeRetorno)}</div></div>
+        </div>
+        <div class="rx-box">${u.escapeHtml(prescricao)}</div>
+        ${blocoVacina}
+      </section>
     </div>
-  </header>
-  <div class="titulo-doc">RECEITUÁRIO VETERINÁRIO</div>
-  <table class="box-dados">
-    <tr>
-      <td><strong>Paciente:</strong> ${u.escapeHtml(pet)}</td>
-      <td><strong>Espécie:</strong> ${u.escapeHtml(especie)}</td>
-      <td><strong>Raça:</strong> ${u.escapeHtml(raca)}</td>
-      <td><strong>Peso:</strong> ${u.escapeHtml(peso)} kg</td>
-    </tr>
-    <tr>
-      <td colspan="2"><strong>Tutor(a):</strong> ${u.escapeHtml(tutor)}</td>
-      <td colspan="2"><strong>Telefone:</strong> ${u.escapeHtml(telTutor)}</td>
-    </tr>
-    ${endereco ? `<tr><td colspan="4"><strong>Endereço do Atendimento:</strong> ${u.escapeHtml(endereco)}</td></tr>` : ''}
-  </table>
-  <div style="font-weight:700;color:#0f766e;margin-bottom:6px;">PRESCRIÇÃO:</div>
-  <div class="rx-box">${u.escapeHtml(prescricao)}</div>
-  ${blocoVacina}
-  <footer class="rodape">
-    <div><strong>Data:</strong> ${u.escapeHtml(dataFmt)}</div>
-    <div class="assinatura">
-      <div class="traco"></div>
-      <div style="font-weight:700;color:#0f766e;">${u.escapeHtml(vet.nome)}</div>
-      <div style="font-size:12px;">${u.escapeHtml(vet.titulo)} — <strong>${u.escapeHtml(vet.crmv)}</strong> • Tel.: <strong>${u.escapeHtml(vet.telefone)}</strong></div>
-      <div style="font-size:11.5px;color:#4b5563;">${u.escapeHtml(vet.especialidade)} • ${u.escapeHtml(vet.modalidade)}</div>
-    </div>
-  </footer>
+
+    <footer class="rodape">
+      <div class="assinatura">
+        <div class="traco"></div>
+        <div style="font-weight:700;color:#0f766e;">${u.escapeHtml(nomeVet)}</div>
+        <div style="font-size:12px;">${u.escapeHtml(tituloVet)} — <strong>${u.escapeHtml(crmv)}</strong> • Tel.: <strong>${u.escapeHtml(telefoneVet)}</strong></div>
+        <div style="font-size:11.5px;color:#4b5563;">${u.escapeHtml(especialidade)} • ${u.escapeHtml(modalidade)}</div>
+      </div>
+      <div class="legal-note">
+        Receituário simples. Medicamentos sujeitos a controle especial exigem o formulário próprio.<br>
+        Documento eletrônico: assinar com assinatura digital certificada. Impresso: assinatura manual acima da linha.
+      </div>
+    </footer>
+  </div>
 </body>
 </html>`;
 
@@ -132,7 +204,6 @@ window.CrmUi = (() => {
             win.document.close();
         }
     }
-
     function preencherFormularioComAtendimento(a) {
         document.getElementById('atendimento-id').value = a.id || '';
         document.getElementById('nome-tutor').value = a.tutor || '';
