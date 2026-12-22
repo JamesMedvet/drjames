@@ -3,17 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f766e">
     <title>CRM Veterinário - Atendimento | Dr. James Barbosa Andrade</title>
     <link rel="stylesheet" href="css/app.css">
     <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
 </head>
 <body>
     <header class="app-header">
         <div class="brand-wrap">
             <div class="brand-logo-gif-wrap">
                 <img
-                    src="assets/logo-animado.gif"
-                    alt="Logo animado Dr. James Barbosa Andrade — Clínica e Cirurgia de Pequenos Animais"
+                    src="assets/logo.webp"
+                    onerror="this.src='assets/logo.png'"
+                    alt="Logo Dr. James Barbosa Andrade — Clínica e Cirurgia de Pequenos Animais"
                     class="brand-logo-gif"
                 >
             </div>
@@ -25,14 +28,20 @@
             </div>
         </div>
         <div class="header-actions">
-            <span id="status-conexao" class="status-pill">Online • Base Local Ativa</span>
+            <span id="status-conexao" class="status-pill">Online • Dados Locais</span>
             <button type="button" id="btn-instalar-pwa" class="btn-install hidden">Instalar App</button>
-            <button type="button" id="btn-lock-app" class="btn-lock">Bloquear PIN</button>
+            <a href="receita.html" class="btn-admin">Receita Rápida</a>
+            <button type="button" id="btn-lock-app" class="btn-lock">Bloquear</button>
             <a href="admin/index.html" class="btn-admin">Painel de Gestão</a>
         </div>
     </header>
 
     <main id="app" class="container">
+        <div id="backup-banner" class="backup-banner hidden">
+            <span id="backup-banner-text"></span>
+            <a href="admin/index.html" class="btn-mini">Fazer Backup Agora</a>
+        </div>
+
         <section class="card" aria-label="Busca rápida">
             <label for="busca-atendimento"><strong>Localizar tutor, WhatsApp ou paciente</strong></label>
             <input
@@ -55,6 +64,8 @@
 
                 <form id="form-atendimento">
                     <input type="hidden" id="atendimento-id" name="id">
+                    <input type="hidden" id="cliente-id-hidden" name="clienteId">
+                    <input type="hidden" id="pet-id-hidden" name="petId">
 
                     <div class="form-row">
                         <div class="form-group">
@@ -66,6 +77,8 @@
                             <input type="tel" id="telefone-tutor" name="telefone" required placeholder="(67) 99999-9999">
                         </div>
                     </div>
+
+                    <div id="tutor-pets-chips" class="pet-chips hidden"></div>
 
                     <div class="form-row">
                         <div class="form-group">
@@ -193,6 +206,30 @@
                                 <input type="text" id="validade-retorno-receita" name="validadeRetorno" placeholder="Ex: 30 dias ou 20/01/2027">
                             </div>
                         </div>
+
+                        <!-- Calculadora rápida de dose por peso -->
+                        <div class="dose-calc-box">
+                            <div class="clinical-box-title" style="margin-bottom:6px;color:#1e3a8a;">Calculadora Rápida de Dose por Peso</div>
+                            <div class="form-row-4">
+                                <div>
+                                    <label for="calc-med-select">Medicamento</label>
+                                    <select id="calc-med-select"></select>
+                                </div>
+                                <div>
+                                    <label for="calc-mg-kg">Dose (mg/kg)</label>
+                                    <input type="number" id="calc-mg-kg" step="0.01" min="0" placeholder="Ex: 12.5">
+                                </div>
+                                <div>
+                                    <label for="calc-conc-mg-ml">Conc. (mg/mL ou mg/cp)</label>
+                                    <input type="number" id="calc-conc-mg-ml" step="0.01" min="0" placeholder="Ex: 250">
+                                </div>
+                                <div style="display:flex;align-items:end;gap:6px;">
+                                    <button type="button" class="btn-mini chip" id="btn-calc-inserir" style="width:100%;justify-content:center;padding:9px;">Inserir na Prescrição</button>
+                                </div>
+                            </div>
+                            <div id="calc-resultado" class="dose-calc-result">Informe o peso do animal e a dose (mg/kg) para calcular automaticamente.</div>
+                        </div>
+
                         <div class="form-group" style="margin-bottom:0;margin-top:10px;">
                             <label for="prescricao-medica">Prescrição Médica / Orientações (sai na Receita) *</label>
                             <textarea
@@ -204,29 +241,13 @@
                         </div>
                     </div>
 
-                    <!-- Controle de Vacinas e Reforços -->
+                    <!-- Controle de Vacinas e Reforços (múltiplas vacinas) -->
                     <div class="vaccine-box">
-                        <div class="clinical-box-title">Controle de Vacinas e Reforços (Opcional)</div>
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="vacina-nome">Vacina Aplicada</label>
-                                <input type="text" id="vacina-nome" name="vacinaNome" placeholder="Ex: V10, Antirrábica, V8">
-                            </div>
-                            <div class="form-group">
-                                <label for="vacina-lote">Lote / Fabricante</label>
-                                <input type="text" id="vacina-lote" name="vacinaLote" placeholder="Ex: LT-2026-09">
-                            </div>
+                        <div class="clinical-box-title">
+                            <span>Controle de Vacinas e Reforços (Opcional)</span>
+                            <button type="button" class="btn-mini chip" id="btn-add-vacina">+ Adicionar Vacina</button>
                         </div>
-                        <div class="form-row" style="margin-bottom:0;">
-                            <div class="form-group" style="margin-bottom:0;">
-                                <label for="vacina-validade">Validade do Lote</label>
-                                <input type="date" id="vacina-validade" name="vacinaValidade">
-                            </div>
-                            <div class="form-group" style="margin-bottom:0;">
-                                <label for="vacina-reforco">Próximo Reforço</label>
-                                <input type="date" id="vacina-reforco" name="vacinaReforco">
-                            </div>
-                        </div>
+                        <div id="vacinas-container"></div>
                     </div>
 
                     <div class="form-row">
@@ -256,8 +277,9 @@
                 <aside class="card" aria-label="Agenda domiciliar">
                     <div class="card-header-row">
                         <h2>Agenda Domiciliar</h2>
+                        <span id="contador-agenda" class="badge">0</span>
                     </div>
-                    <div id="lista-agenda-domiciliar" class="lista-cards" style="max-height:220px;">
+                    <div id="lista-agenda-domiciliar" class="lista-cards" style="max-height:260px;">
                         <p class="muted">Nenhum horário domiciliar registrado ainda.</p>
                     </div>
                 </aside>
@@ -265,8 +287,9 @@
                 <aside class="card" aria-label="Reforços de vacinas">
                     <div class="card-header-row">
                         <h2>Reforços de Vacinas</h2>
+                        <span id="contador-vacinas" class="badge">0</span>
                     </div>
-                    <div id="lista-reforcos-vacinas" class="lista-cards" style="max-height:220px;">
+                    <div id="lista-reforcos-vacinas" class="lista-cards" style="max-height:260px;">
                         <p class="muted">Nenhuma vacina com reforço agendado.</p>
                     </div>
                 </aside>
@@ -290,10 +313,12 @@
     <script src="js/financeiro.js"></script>
     <script src="js/ui.js"></script>
     <script>
-        window.addEventListener('DOMContentLoaded', async () => {
-            window.CrmAuth.initLock();
-            await window.CrmStore.init();
-            window.CrmUi.initAtendimento();
+        window.addEventListener('DOMContentLoaded', () => {
+            window.CrmUtil.registrarServiceWorker('./service-worker.js');
+            window.CrmAuth.initLock(async () => {
+                await window.CrmStore.init();
+                window.CrmUi.initAtendimento();
+            });
         });
     </script>
 </body>

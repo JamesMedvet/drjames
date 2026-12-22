@@ -20,8 +20,8 @@ window.CrmFinanceiro = {
         const valorFmt = window.CrmUtil.formatarMoeda(item.valor || 0);
         const dataFmt = window.CrmUtil.formatarDataBr(item.data) || '';
         return [
-            `Olá ${item.tutor}, aqui é o *${perfil.nome}* (${perfil.crmv}).`,
-            `Referente ao atendimento domiciliar do(a) paciente *${item.pet}*${dataFmt ? ` em ${dataFmt}` : ''}.`,
+            `Olá ${item.tutor || ''}, aqui é o *${perfil.nome}* (${perfil.crmv}).`,
+            `Referente ao atendimento domiciliar do(a) paciente *${item.pet || ''}*${dataFmt ? ` em ${dataFmt}` : ''}.`,
             `Valor pendente: *${valorFmt}*.`,
             `Contato / WhatsApp: ${perfil.telefone}`
         ].join('\n');

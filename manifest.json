@@ -1,15 +1,39 @@
 {
-  "name": "CRM Veterinário — Dr. James Barbosa Andrade",
-  "short_name": "CRM Vet James",
+  "name": "Dr. James Andrade — CRM Veterinário",
+  "short_name": "CRM Vet",
+  "description": "Cadastro de tutores, pacientes, atendimentos, vacinas e receituário veterinário domiciliar",
+  "id": "./crm.html",
   "start_url": "./crm.html",
+  "scope": "./",
   "display": "standalone",
+  "orientation": "portrait-primary",
+  "lang": "pt-BR",
   "background_color": "#f1f5f9",
   "theme_color": "#0f766e",
   "icons": [
     {
-      "src": "assets/logo-animado.gif",
+      "src": "assets/icon-192.png",
       "sizes": "192x192",
-      "type": "image/gif"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

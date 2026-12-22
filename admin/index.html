@@ -3,15 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f766e">
     <title>Painel de Gestão - Dr. James Barbosa Andrade</title>
     <link rel="stylesheet" href="../css/app.css">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="../assets/icon-192.png">
 </head>
 <body>
     <header class="app-header">
         <div class="brand-wrap">
             <div class="brand-logo-gif-wrap">
                 <img
-                    src="../assets/logo-animado.gif"
+                    src="../assets/logo.webp"
+                    onerror="this.src='../assets/logo.png'"
                     alt="Logo Dr. James Barbosa Andrade"
                     class="brand-logo-gif"
                 >
@@ -23,16 +27,22 @@
             </div>
         </div>
         <div class="header-actions">
-            <span id="status-conexao" class="status-pill">Online • Base Local Ativa</span>
-            <button type="button" id="btn-lock-app" class="btn-lock">Bloquear PIN</button>
+            <span id="status-conexao" class="status-pill">Online • Dados Locais</span>
+            <button type="button" id="btn-trocar-pin" class="btn-lock">Configurar PIN</button>
+            <button type="button" id="btn-lock-app" class="btn-lock">Bloquear</button>
             <a href="../crm.html" class="btn-admin">← Voltar para o Atendimento</a>
         </div>
     </header>
 
     <main class="container">
+        <div id="backup-banner" class="backup-banner hidden">
+            <span id="backup-banner-text"></span>
+            <button type="button" id="btn-backup-banner" class="btn-mini">Exportar Backup Agora</button>
+        </div>
+
         <section class="stats-grid">
             <div class="stat-card">
-                <div class="stat-label">Atendimentos</div>
+                <div class="stat-label">Atendimentos (no filtro)</div>
                 <div id="stat-atendimentos" class="stat-value">0</div>
             </div>
             <div class="stat-card">
@@ -44,33 +54,51 @@
                 <div id="stat-pendente" class="stat-value">R$ 0,00</div>
             </div>
             <div class="stat-card">
-                <div class="stat-label">Tutores Cadastrados</div>
+                <div class="stat-label">Tutores / Pets</div>
                 <div id="stat-tutores" class="stat-value">0</div>
             </div>
         </section>
 
         <section class="card">
-            <h2>Backup e Exportação</h2>
+            <div class="card-header-row">
+                <h2>Backup, Exportação e Armazenamento</h2>
+                <span id="storage-mode-badge" class="badge">Base Local</span>
+            </div>
+            <p class="muted" id="ultimo-backup-info">Último backup exportado: nunca.</p>
             <div class="acoes-form">
                 <button type="button" id="btn-export-json" class="btn-primary">Exportar Backup (.JSON)</button>
                 <button type="button" id="btn-export-csv" class="btn-secondary">Exportar Planilha (.CSV)</button>
-                <button type="button" id="btn-restore-json" class="btn-receita">Restaurar Backup (.JSON)</button>
+                <button type="button" id="btn-restore-json" class="btn-receita">Restaurar / Importar (.JSON)</button>
                 <input type="file" id="input-restore-json" accept="application/json,.json" class="hidden">
             </div>
         </section>
 
         <section class="card">
             <h2>Histórico Completo de Atendimentos</h2>
-            <div class="form-row" style="margin-bottom:14px;">
+            <div class="form-row-4" style="margin-bottom:14px;">
                 <div>
-                    <input type="search" id="filtro-historico" placeholder="Filtrar por tutor, pet, espécie ou raça...">
+                    <label for="filtro-historico">Busca</label>
+                    <input type="search" id="filtro-historico" placeholder="Tutor, pet, espécie, raça...">
                 </div>
                 <div>
+                    <label for="filtro-status">Pagamento</label>
                     <select id="filtro-status">
                         <option value="ALL">Todos os status</option>
                         <option value="Pago">Pago</option>
                         <option value="Pendente">Pendente</option>
                     </select>
+                </div>
+                <div>
+                    <label for="filtro-periodo">Período</label>
+                    <select id="filtro-periodo">
+                        <option value="ALL">Todo o período</option>
+                        <option value="TODAY">Hoje</option>
+                        <option value="7D">Últimos 7 dias</option>
+                        <option value="MONTH">Mês atual</option>
+                    </select>
+                </div>
+                <div style="display:flex;align-items:end;">
+                    <a href="../crm.html" class="btn-primary" style="width:100%;">+ Novo Atendimento</a>
                 </div>
             </div>
 
@@ -92,6 +120,81 @@
                 </table>
             </div>
         </section>
+
+        <section class="card">
+            <div class="card-header-row">
+                <h2>Tutores Cadastrados</h2>
+                <button type="button" id="btn-higienizar-clientes" class="btn-mini chip">Higienizar Nomes / Telefones</button>
+            </div>
+            <div class="form-group">
+                <input type="search" id="filtro-tutores" placeholder="Filtrar tutores por nome, WhatsApp ou endereço...">
+            </div>
+            <div class="table-wrap" style="max-height:360px;overflow-y:auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nome</th>
+                            <th>Telefone / WhatsApp</th>
+                            <th>Endereço</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-tutores"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card-header-row">
+                <h2>Cadastro de Medicamentos (Base Unificada)</h2>
+                <a href="../receita.html" class="btn-mini chip">Abrir Receita Rápida</a>
+            </div>
+            <form id="form-medicamento" class="clinical-box">
+                <input type="hidden" id="med-id">
+                <div class="form-row-4">
+                    <div>
+                        <label for="med-nome">Nome *</label>
+                        <input type="text" id="med-nome" required placeholder="Ex: Dipirona Sódica">
+                    </div>
+                    <div>
+                        <label for="med-conc">Concentração</label>
+                        <input type="text" id="med-conc" placeholder="Ex: 500 mg/mL">
+                    </div>
+                    <div>
+                        <label for="med-apres">Apresentação</label>
+                        <input type="text" id="med-apres" placeholder="Ex: Comprimido">
+                    </div>
+                    <div>
+                        <label for="med-dose-ref">Dose ref. (mg/kg)</label>
+                        <input type="number" id="med-dose-ref" step="0.01" min="0" placeholder="Ex: 25">
+                    </div>
+                </div>
+                <div class="form-row" style="margin-top:8px;">
+                    <div>
+                        <label for="med-posologia">Posologia padrão</label>
+                        <input type="text" id="med-posologia" placeholder="Ex: 25 mg/kg VO a cada 8-12h">
+                    </div>
+                    <div style="display:flex;align-items:end;gap:8px;">
+                        <button type="submit" class="btn-primary">Salvar Medicamento</button>
+                        <button type="button" id="btn-med-limpar" class="btn-secondary">Limpar</button>
+                    </div>
+                </div>
+            </form>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Medicamento</th>
+                            <th>Apresentação</th>
+                            <th>Dose Ref.</th>
+                            <th>Posologia</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-medicamentos"></tbody>
+                </table>
+            </div>
+        </section>
     </main>
 
     <script src="../js/util.js"></script>
@@ -100,10 +203,12 @@
     <script src="../js/financeiro.js"></script>
     <script src="../js/ui.js"></script>
     <script>
-        window.addEventListener('DOMContentLoaded', async () => {
-            window.CrmAuth.initLock();
-            await window.CrmStore.init();
-            window.CrmUi.initAdmin();
+        window.addEventListener('DOMContentLoaded', () => {
+            window.CrmUtil.registrarServiceWorker('../service-worker.js');
+            window.CrmAuth.initLock(async () => {
+                await window.CrmStore.init();
+                window.CrmUi.initAdmin();
+            });
         });
     </script>
 </body>
