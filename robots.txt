@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /crm.html
+Disallow: /receita.html
+
+Sitemap: https://www.drjames.com.br/sitemap.xml
