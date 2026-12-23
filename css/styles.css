@@ -945,6 +945,7 @@ body.menu-open {
     border-radius: var(--radius-lg);
     border: 1px solid var(--border-color);
     box-shadow: var(--shadow-sm);
+    min-width: 0;
 }
 
 .contact-info h3, .contact-form h3 {
@@ -1129,10 +1130,15 @@ footer {
     color: #ffffff;
 }
 
+.footer-col {
+    min-width: 0;
+}
+
 .footer-col p, .footer-col li {
     margin-bottom: 10px;
     font-size: 0.94rem;
     color: #cbd5e1;
+    overflow-wrap: anywhere;
 }
 
 .footer-col ul {
@@ -1246,6 +1252,16 @@ footer {
 .delay-3 { transition-delay: 0.45s; }
 
 /* ===== RESPONSIVIDADE ===== */
+@media (max-width: 1160px) {
+    nav ul {
+        display: none !important;
+    }
+
+    .mobile-menu-btn {
+        display: flex;
+    }
+}
+
 @media (max-width: 960px) {
     .hero-content,
     .about-container,

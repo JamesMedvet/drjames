@@ -121,7 +121,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // Prevenir que o menu abra em telas grandes (resize)
     window.addEventListener("resize", function () {
-      if (window.innerWidth > 768 && isMenuOpen) {
+      if (window.innerWidth > 1160 && isMenuOpen) {
         closeMenu();
       }
     });
