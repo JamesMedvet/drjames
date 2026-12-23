@@ -1,4 +1,4 @@
-const CACHE = 'vetcrm-v3';
+const CACHE = 'vetcrm-v4';
 const ASSETS = [
     './crm.html',
     './receita.html',
