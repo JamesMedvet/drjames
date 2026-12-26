@@ -276,6 +276,63 @@ window.CrmUi = (() => {
         });
     }
 
+    function preencherCamposTutor(cli) {
+        if (!cli) return;
+        const u = window.CrmUtil;
+        const setVal = (id, val) => {
+            const el = document.getElementById(id);
+            if (el) el.value = val;
+        };
+        setVal('cliente-id-hidden', cli.id || '');
+        setVal('telefone-tutor', cli.telefone || '');
+        setVal('endereco-atendimento', cli.endereco || '');
+        setVal('bairro-atendimento', cli.bairro || '');
+        setVal('cidade-uf-atendimento', cli.cidadeUf || u.VET_PERFIL.cidadePadrao);
+        setVal('cep-atendimento', cli.cep || '');
+        renderizarChipsPetsTutor(cli.id || '');
+    }
+
+    function popularDatalistTutores() {
+        const datalist = document.getElementById('lista-tutores-cadastrados');
+        if (!datalist) return;
+        const db = window.CrmStore.getState();
+        const u = window.CrmUtil;
+        const clientes = [...(db.clientes || [])].sort((a, b) =>
+            String(a.nome || '').localeCompare(String(b.nome || ''), 'pt-BR')
+        );
+        datalist.innerHTML = clientes
+            .filter((c) => c.nome && String(c.nome).trim())
+            .map((c) => {
+                const desc = [c.telefone, c.bairro || c.endereco].filter(Boolean).join(' • ');
+                return `<option value="${u.escapeHtml(c.nome)}" label="${u.escapeHtml(desc)}"></option>`;
+            })
+            .join('');
+    }
+
+    function configurarAutocompleteTutor() {
+        const input = document.getElementById('nome-tutor');
+        if (!input) return;
+
+        const tentarPreencher = () => {
+            const u = window.CrmUtil;
+            const nomeDigitado = u.normalizarTextoBusca(input.value);
+            const db = window.CrmStore.getState();
+            const encontrado = nomeDigitado
+                ? (db.clientes || []).find((c) => u.normalizarTextoBusca(c.nome || '') === nomeDigitado)
+                : null;
+            if (encontrado) {
+                preencherCamposTutor(encontrado);
+            } else {
+                const hidden = document.getElementById('cliente-id-hidden');
+                if (hidden) hidden.value = '';
+                document.getElementById('tutor-pets-chips')?.classList.add('hidden');
+            }
+        };
+
+        input.addEventListener('change', tentarPreencher);
+        input.addEventListener('input', tentarPreencher);
+    }
+
     function preencherFormularioComAtendimento(a) {
         document.getElementById('atendimento-id').value = a.id || '';
         document.getElementById('cliente-id-hidden').value = a.clienteId || '';
@@ -666,14 +723,8 @@ window.CrmUi = (() => {
                 btn.addEventListener('click', () => {
                     const cli = window.CrmStore.getState().clientes.find((x) => x.id === btn.dataset.selectCliente);
                     if (cli) {
-                        document.getElementById('cliente-id-hidden').value = cli.id || '';
                         document.getElementById('nome-tutor').value = cli.nome || '';
-                        document.getElementById('telefone-tutor').value = cli.telefone || '';
-                        document.getElementById('endereco-atendimento').value = cli.endereco || '';
-                        document.getElementById('bairro-atendimento').value = cli.bairro || '';
-                        document.getElementById('cidade-uf-atendimento').value = cli.cidadeUf || u.VET_PERFIL.cidadePadrao;
-                        document.getElementById('cep-atendimento').value = cli.cep || '';
-                        renderizarChipsPetsTutor(cli.id);
+                        preencherCamposTutor(cli);
                         resEl.innerHTML = '';
                         input.value = '';
                         formDirty = true;
@@ -727,6 +778,7 @@ window.CrmUi = (() => {
     }
 
     function renderizarTudo() {
+        popularDatalistTutores();
         renderizarRecentes();
         renderizarVacinasEAgenda();
         atualizarBannerBackup();
@@ -734,6 +786,7 @@ window.CrmUi = (() => {
 
     function initAtendimento() {
         limparFormulario();
+        configurarAutocompleteTutor();
         configurarBusca();
         configurarCalculadoraDose();
         configurarOnlineOfflineEPwa();

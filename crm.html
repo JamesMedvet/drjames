@@ -70,7 +70,16 @@
                     <div class="form-row">
                         <div class="form-group">
                             <label for="nome-tutor">Nome do Tutor *</label>
-                            <input type="text" id="nome-tutor" name="tutor" required placeholder="Nome completo do tutor">
+                            <input
+                                type="text"
+                                id="nome-tutor"
+                                name="tutor"
+                                list="lista-tutores-cadastrados"
+                                autocomplete="off"
+                                required
+                                placeholder="Selecione ou digite o nome completo do tutor"
+                            >
+                            <datalist id="lista-tutores-cadastrados"></datalist>
                         </div>
                         <div class="form-group">
                             <label for="telefone-tutor">Telefone / WhatsApp *</label>
